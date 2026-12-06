@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 瀨戶內海大縱走・環海自駕 8 日遊 | 互動式旅遊行程手冊</title>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            setouchi: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Minimal helper styles for scrollbars, glassmorphism & Leaflet popup polish -->
+  <style>
+    /* Hide scrollbar while keeping touch horizontal scroll smooth */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Leaflet Popup styling to match Tailwind slate aesthetic */
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18) !important;
+      padding: 4px !important;
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px !important;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif !important;
+    }
+    .custom-map-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+      transition: transform 0.2s ease;
+    }
+    .custom-map-pin:hover {
+      transform: scale(1.15);
+    }
+    .custom-map-pin.is-end {
+      background: linear-gradient(135deg, #059669, #0d9488);
+    }
+
+    /* Smooth accordion content transition */
+    .accordion-content {
+      transition: max-height 0.28s ease, opacity 0.25s ease;
+    }
+
+    /* Ensure sticky header offset when smooth-scrolling to Day anchors */
+    .day-anchor {
+      scroll-margin-top: 84px;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+
+  <!-- ==================== TOP NAVIGATION BAR (STICKY + GLASS) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Title -->
+        <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition-transform">🌊</span>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+              瀨戶內海大縱走
+            </h1>
+            <p class="text-[11px] font-medium text-slate-500 leading-tight">
+              2027/02/04 – 02/11 · 岡山進出 8日自駕
+            </p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60" aria-label="主導覽列">
+          <button data-view="dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-1.5">
+            <span>🧭</span><span>行程儀表盤</span>
+          </button>
+          <button data-view="itinerary" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-1.5">
+            <span>📅</span><span>每日行程細節</span>
+          </button>
+          <button data-view="food" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-1.5">
+            <span>🍜</span><span>美食地圖</span>
+          </button>
+          <button data-view="tools" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-1.5">
+            <span>🧮</span><span>實用工具</span>
+          </button>
+          <button data-view="info" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-1.5">
+            <span>🧳</span><span>準備與資訊</span>
+          </button>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors focus:outline-none" aria-label="開啟選單" aria-expanded="false">
+          <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-lg px-4 pt-2 pb-4 space-y-1.5 shadow-lg">
+      <button data-view="dashboard" class="mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors">
+        <span>🧭</span><span>行程儀表盤</span>
+      </button>
+      <button data-view="itinerary" class="mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors">
+        <span>📅</span><span>每日行程細節</span>
+      </button>
+      <button data-view="food" class="mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors">
+        <span>🍜</span><span>美食地圖</span>
+      </button>
+      <button data-view="tools" class="mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors">
+        <span>🧮</span><span>實用工具</span>
+      </button>
+      <button data-view="info" class="mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors">
+        <span>🧳</span><span>準備與資訊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION (NO ALERT/CONFIRM) ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-32">
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 1: 行程儀表盤 (DASHBOARD)                                              -->
+    <!-- ========================================================================= -->
+    <section id="view-dashboard" class="view-section space-y-6">
+
+      <!-- 1.1 Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-900 to-sky-800 text-white p-6 sm:p-8 lg:p-10 shadow-xl">
+        <!-- Decorative soft circles -->
+        <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="space-y-4 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold text-sky-100">
+              <span>✈️ 台灣虎航直飛 IT714 / IT715</span>
+              <span>·</span>
+              <span>順時針環海全制霸</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+              2027 瀨戶內海大縱走<br class="sm:hidden" />・跨海三橋環島自駕之旅
+            </h2>
+            <p class="text-sm sm:text-base text-sky-100/90 leading-relaxed">
+              從晴天之國「岡山」出發，順時針串聯國寶姬路城、明石海峽大橋、淡路島、鳴門漩渦、香川烏龍麵與天空之鏡、千年道後溫泉，最後由今治橫跨絕美「島波海道」經尾道與倉敷白壁老街圓滿歸來！
+            </p>
+
+            <!-- Highlight Tags -->
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-white">🌉 明石＋鳴門＋島波三橋制霸</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-white">♨️ 千年道後溫泉名湯</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-white">🌅 父母濱天空之鏡</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-white">🏰 姬路＆松山＆岡山名城</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-white">🦪 冬季限定瀨戶內肥美牡蠣</span>
+            </div>
+          </div>
+
+          <!-- Quick Trip Stats Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+              <p class="text-[11px] text-sky-200 font-medium">🗓️ 旅遊日期</p>
+              <p class="text-sm sm:text-base font-bold mt-0.5">2/04(四)–2/11(四)</p>
+              <p class="text-[11px] text-sky-200/80">共 8 天 7 夜</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+              <p class="text-[11px] text-sky-200 font-medium">👥 旅伴與航班</p>
+              <p class="text-sm sm:text-base font-bold mt-0.5">2–4人彈性自駕</p>
+              <p class="text-[11px] text-sky-200/80">TPE ⇄ OKJ 直飛</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+              <p class="text-[11px] text-sky-200 font-medium">🚗 建議車型</p>
+              <p class="text-sm sm:text-base font-bold mt-0.5">Corolla Touring</p>
+              <p class="text-[11px] text-sky-200/80">含ETC＋雪胎＋全險</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+              <p class="text-[11px] text-sky-200 font-medium">🛣️ 預計總里程</p>
+              <p class="text-sm sm:text-base font-bold mt-0.5">約 845 公里</p>
+              <p class="text-[11px] text-sky-200/80">跨 6 縣市環海大圈</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Weather Forecast Row -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>🌤️</span><span>每日氣候與穿搭預測（2 月初冬季晴朗型）</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">瀨戶內海素有「日本晴天之國」美譽，2 月降雨率低、空氣通透度極高，唯海橋與港邊海風強勁需注意防風保暖。</p>
+          </div>
+          <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+            建議洋蔥式＋防風外套
+          </span>
+        </div>
+        <div id="weather-grid" class="flex lg:grid lg:grid-cols-8 gap-3 overflow-x-auto pb-2 lg:pb-0 no-scrollbar">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- 1.3 Interactive Leaflet Map -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>🗺️</span><span>瀨戶內海順時針環海總覽地圖</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">點擊地圖上的數字圖釘（Day 1 ~ Day 8），可檢視當日亮點並直接跳轉至每日行程細節。</p>
+          </div>
+          <button id="reset-map-btn" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
+            <span>🎯</span><span>重設全景視角</span>
+          </button>
+        </div>
+        <div id="trip-map" class="w-full h-[380px] sm:h-[460px] rounded-2xl border border-slate-200 z-10 overflow-hidden bg-slate-100"></div>
+      </div>
+
+      <!-- 1.4 Chart.js Intensity Analysis + Clickable Daily Highlights -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart Card -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>📊</span><span>行程強度分析：每日自駕車程 vs 深度遊玩時間</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">精算每日移動節奏，單日最高車程控制在 3.2 小時內，保留充裕時間享受溫泉、跨海絕景與在地美食。</p>
+          </div>
+          <div class="relative flex-1 min-h-[300px] sm:min-h-[340px] w-full">
+            <canvas id="intensity-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Daily Highlights Jump List -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+          <div class="mb-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>📌</span><span>8 日重點速覽（點擊快速跳轉）</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">順時針環海每日住宿與必訪核心亮點</p>
+          </div>
+          <div id="dashboard-highlights-list" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 2: 每日行程細節 (DAILY ITINERARY)                                      -->
+    <!-- ========================================================================= -->
+    <section id="view-itinerary" class="view-section hidden space-y-8">
+      <!-- Header Info Card -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span>📅</span><span>每日行程細節（Day 1 – Day 8 垂直總覽）</span>
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">
+            每張卡片均標註建議停留與出發時間；可透過底部控制列隨時切換「詳細模式／簡潔模式」或快速跳轉至特定天數。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="itinerary-mode-badge" class="px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+            📖 目前：詳細模式
+          </span>
+        </div>
+      </div>
+
+      <!-- Vertical All-Days Timeline Container -->
+      <div id="itinerary-container" class="space-y-10">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 3: 美食地圖 (FOOD MAP)                                                -->
+    <!-- ========================================================================= -->
+    <section id="view-food" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🍜</span><span>瀨戶內海必吃美食地圖</span>
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              精選沿途 6 縣市必訪名店：從冬季肥美牡蠣、淡路洋蔥漢堡、德島濃厚拉麵、讚岐手打烏龍麵到尾道拉麵與倉敷聖代。
+            </p>
+          </div>
+          <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl self-start md:self-auto">
+            共收錄 <span id="food-count" class="text-blue-600 font-bold">0</span> 間精選名店
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="food-filter-bar" class="flex flex-wrap gap-2 mt-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Food Cards Grid -->
+      <div id="food-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 4: 實用工具 (TOOLS)                                                   -->
+    <!-- ========================================================================= -->
+    <section id="view-tools" class="view-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 4.1 Bidirectional Currency Converter -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-5 self-start">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>💱</span><span>日幣 ⇄ 台幣 雙向匯率換算</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">自訂匯率將同步連動右側記帳本的台幣總金額。</p>
+          </div>
+
+          <!-- Custom Exchange Rate Setting -->
+          <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-4">
+            <label for="exchange-rate-input" class="block text-xs font-bold text-blue-900 mb-1.5">
+              ⚙️ 自訂匯率設定（1 JPY 日圓 ＝ 幾 TWD 台幣）
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-blue-700">1 JPY =</span>
+              <input id="exchange-rate-input" type="number" step="0.001" min="0.01" value="0.215" class="w-28 px-3 py-2 rounded-xl border border-blue-300 bg-white text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="text-sm font-bold text-blue-700">TWD</span>
+              <button id="reset-rate-btn" class="ml-auto text-xs font-semibold text-blue-600 hover:text-blue-800 underline">
+                重設 0.215
+              </button>
+            </div>
+          </div>
+
+          <!-- Bidirectional Inputs -->
+          <div class="space-y-4">
+            <div>
+              <label for="jpy-input" class="block text-xs font-bold text-slate-600 mb-1.5">🇯🇵 日幣金額 (JPY ¥)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">¥</span>
+                <input id="jpy-input" type="number" inputmode="decimal" placeholder="輸入日幣金額" value="10000" class="w-full pl-9 pr-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-lg font-extrabold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" />
+              </div>
+            </div>
+
+            <div class="flex justify-center">
+              <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 text-sm font-bold">
+                ⇅
+              </div>
+            </div>
+
+            <div>
+              <label for="twd-input" class="block text-xs font-bold text-slate-600 mb-1.5">🇹🇼 台幣金額 (TWD NT$)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">NT$</span>
+                <input id="twd-input" type="number" inputmode="decimal" placeholder="輸入台幣金額" class="w-full pl-14 pr-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-lg font-extrabold text-blue-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick JPY Chips -->
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-2">快速試算常用面額：</p>
+            <div class="flex flex-wrap gap-2">
+              <button data-jpy="500" class="quick-jpy-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-700 transition-colors">¥500</button>
+              <button data-jpy="1000" class="quick-jpy-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-700 transition-colors">¥1,000</button>
+              <button data-jpy="3000" class="quick-jpy-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-700 transition-colors">¥3,000</button>
+              <button data-jpy="5000" class="quick-jpy-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-700 transition-colors">¥5,000</button>
+              <button data-jpy="10000" class="quick-jpy-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-700 transition-colors">¥10,000</button>
+              <button data-jpy="30000" class="quick-jpy-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-700 transition-colors">¥30,000</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.2 Simple Expense Tracker -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                <span>📒</span><span>旅途簡易記帳本</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">自動儲存在瀏覽器本機，並依設定匯率即時換算台幣總支出。</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="clear-expenses-trigger" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+                🗑️ 清空全部
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Safe Clear Confirmation (No confirm()) -->
+          <div id="clear-confirm-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-bold text-rose-800">⚠️ 確定要清空所有記帳紀錄嗎？此動作無法復原。</span>
+            <div class="flex items-center gap-2">
+              <button id="confirm-clear-yes" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">確定清空</button>
+              <button id="confirm-clear-no" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold">取消</button>
+            </div>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-slate-900 text-white p-4">
+              <p class="text-xs text-slate-300 font-medium">總支出（日幣 JPY）</p>
+              <p id="total-jpy-display" class="text-2xl font-extrabold mt-1 tracking-tight">¥0</p>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white p-4">
+              <p class="text-xs text-sky-100 font-medium">折合台幣總計（匯率 <span id="rate-badge-display">0.215</span>）</p>
+              <p id="total-twd-display" class="text-2xl font-extrabold mt-1 tracking-tight">NT$ 0</p>
+            </div>
+          </div>
+
+          <!-- Add Expense Form -->
+          <form id="expense-form" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label for="exp-name" class="block text-[11px] font-bold text-slate-600 mb-1">消費項目</label>
+                <input id="exp-name" type="text" required placeholder="例如：鳴門觀潮船門票" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="exp-category" class="block text-[11px] font-bold text-slate-600 mb-1">分類</label>
+                <select id="exp-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="🍽️ 餐飲">🍽️ 餐飲</option>
+                  <option value="⛽ 交通/過路">⛽ 交通/過路</option>
+                  <option value="🎟️ 門票體驗">🎟️ 門票體驗</option>
+                  <option value="🛍️ 購物伴手禮">🛍️ 購物伴手禮</option>
+                  <option value="🏨 住宿泡湯">🏨 住宿泡湯</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="exp-day" class="block text-[11px] font-bold text-slate-600 mb-1">天數</label>
+                <select id="exp-day" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="Day 1">Day 1</option>
+                  <option value="Day 2">Day 2</option>
+                  <option value="Day 3">Day 3</option>
+                  <option value="Day 4">Day 4</option>
+                  <option value="Day 5">Day 5</option>
+                  <option value="Day 6">Day 6</option>
+                  <option value="Day 7">Day 7</option>
+                  <option value="Day 8">Day 8</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="exp-amount" class="block text-[11px] font-bold text-slate-600 mb-1">金額 (JPY)</label>
+                <input id="exp-amount" type="number" min="1" step="1" required placeholder="¥" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
+              ＋ 新增一筆消費
+            </button>
+          </form>
+
+          <!-- Expense List -->
+          <div id="expense-list" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 5: 準備與資訊 (INFO & PREP)                                           -->
+    <!-- ========================================================================= -->
+    <section id="view-info" class="view-section hidden space-y-6">
+
+      <!-- 5.1 Key Flight Information Table -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>✈️</span><span>關鍵航班資訊（台灣虎航直飛）</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">點擊航班編號可直接前往 FlightAware 查看即時起降與歷史準點率（台灣虎航 ICAO 代碼為 <span class="font-bold text-slate-700">TTW</span>）。</p>
+          </div>
+          <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+            🧳 免費 1 件手提行李 (10kg) · 託運須另加購
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-bold">航段</th>
+                <th class="py-3.5 px-4 font-bold">航班編號（即時追蹤）</th>
+                <th class="py-3.5 px-4 font-bold">日期與時間</th>
+                <th class="py-3.5 px-4 font-bold">行程路線</th>
+                <th class="py-3.5 px-4 font-bold">飛行時間 / 備註</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm">
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="py-4 px-4">
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-xs">去程</span>
+                </td>
+                <td class="py-4 px-4">
+                  <a href="https://zh-tw.flightaware.com/live/flight/TTW714" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-colors">
+                    <span>📡 IT714 (TTW714)</span>
+                    <span>↗</span>
+                  </a>
+                </td>
+                <td class="py-4 px-4 font-semibold text-slate-900">
+                  2027/02/04 (週四)<br />
+                  <span class="text-blue-700">13:05 起飛 → 16:30 抵達</span>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="font-bold text-slate-900">桃園國際機場 (TPE T1)</span>
+                  <span class="mx-1.5 text-slate-400">→</span>
+                  <span class="font-bold text-slate-900">岡山桃太郎機場 (OKJ)</span>
+                </td>
+                <td class="py-4 px-4 text-xs text-slate-600">
+                  <span class="font-bold text-slate-800">2 小時 25 分鐘 · 直達</span><br />
+                  建議 10:30 前抵達桃園一航報到
+                </td>
+              </tr>
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="py-4 px-4">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">回程</span>
+                </td>
+                <td class="py-4 px-4">
+                  <a href="https://zh-tw.flightaware.com/live/flight/TTW715" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors">
+                    <span>📡 IT715 (TTW715)</span>
+                    <span>↗</span>
+                  </a>
+                </td>
+                <td class="py-4 px-4 font-semibold text-slate-900">
+                  2027/02/11 (週四)<br />
+                  <span class="text-emerald-700">17:55 起飛 → 20:00 抵達</span>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="font-bold text-slate-900">岡山桃太郎機場 (OKJ)</span>
+                  <span class="mx-1.5 text-slate-400">→</span>
+                  <span class="font-bold text-slate-900">桃園國際機場 (TPE T1)</span>
+                </td>
+                <td class="py-4 px-4 text-xs text-slate-600">
+                  <span class="font-bold text-slate-800">3 小時 05 分鐘 · 直達</span><br />
+                  15:30 還車，16:00 前抵達機場報到
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5.2 Accommodation Schedule -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2 mb-1">
+          <span>🏨</span><span>7 晚精選住宿安排與 Check-in 限制</span>
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">皆挑選自駕友善（附設停車場或合作停車優惠）且步行可達核心商圈／景點的質感旅宿。</p>
+        <div id="accommodations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- 5.3 Car Rental Info & Insurance (Zero Excess) -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2 mb-4">
+          <span>🚗</span><span>自駕租車資訊與保險攻略（Zero Excess 必備）</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5"><span>🚘</span><span>取還車據點與車型</span></h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+              <li><strong>取還地點：</strong>岡山機場租車中心（Toyota Rent a Car / Times Car 免費接駁車 5 分鐘）</li>
+              <li><strong>建議車型：</strong>Toyota Corolla Touring（旅行車後車廂大）或 Yaris Cross（油電省油）</li>
+              <li><strong>冬季配備：</strong>2 月份建議加選 <strong>雪胎 (Studless Tire)</strong>，確保山陽道清晨路面安全。</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
+            <h3 class="font-bold text-amber-900 text-sm flex items-center gap-1.5"><span>🛡️</span><span>保險提醒：Zero Excess 全險</span></h3>
+            <ul class="text-xs text-amber-900/90 space-y-1.5 leading-relaxed">
+              <li><strong>CDW 免責補償制度：</strong>免除事故時車輛與對物自負額（約 5～10 萬日圓）。</li>
+              <li><strong>NOC 營業損失補償（Zero Excess）：</strong>務必加購 <strong>Double Protection / 安心 Pack</strong>，事故或擦傷完全免付 2～5 萬日圓營業損失費，含免費拖吊與輪胎爆胎救援。</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 space-y-2">
+            <h3 class="font-bold text-blue-900 text-sm flex items-center gap-1.5"><span>🛣️</span><span>ETC 卡與右駕注意事項</span></h3>
+            <ul class="text-xs text-blue-900/90 space-y-1.5 leading-relaxed">
+              <li><strong>必租 ETC 卡：</strong>明石海峽大橋、大鳴門橋、島波海道通行費使用 ETC 可省下高達 <strong>30%～50%</strong>！還車時一次結算。</li>
+              <li><strong>右駕守則：</strong>靠左行駛、雨刷與方向燈相反、遇「止まれ」紅倒三角必完全停煞、紅燈不可左轉。</li>
+              <li><strong>加油還車：</strong>選擇 <strong>レギュラー (Regular 紅色油槍)</strong> 滿油還車並保留收據。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5.4 Smart Packing Checklist (Accordion) -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🧳</span><span>智慧行李打包清單（自動儲存進度）</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">針對 2 月冬季日本自駕專屬整理，點擊分類展開勾選。</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <p class="text-xs font-bold text-slate-700">完成度：<span id="packing-progress-text" class="text-blue-600">0%</span></p>
+              <div class="w-32 h-2 bg-slate-200 rounded-full overflow-hidden mt-1">
+                <div id="packing-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="packing-accordion" class="space-y-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- 5.5 🆘 EMERGENCY RESCUE CARD (MANDATORY AT THE VERY BOTTOM OF VIEW 5) -->
+      <div class="rounded-3xl bg-gradient-to-br from-rose-600 to-red-700 text-white p-6 sm:p-7 shadow-xl border border-rose-500">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/20 pb-4 mb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shrink-0">🆘</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">緊急救援聯絡卡（Emergency Card）</h2>
+              <p class="text-xs sm:text-sm text-rose-100">若遇緊急事故、急病或自駕擦撞，請保持冷靜並依序聯繫以下單位</p>
+            </div>
+          </div>
+          <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-white text-rose-700 font-extrabold text-xs">
+            建議截圖存手機相簿
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+            <p class="text-xs text-rose-100 font-semibold">🚓 日本報警（事故必打）</p>
+            <p class="text-2xl font-extrabold mt-1">110</p>
+            <p class="text-[11px] text-rose-100/90 mt-1">無論多小擦撞均須報警取得事故證明</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+            <p class="text-xs text-rose-100 font-semibold">🚑 救護車 / 火警</p>
+            <p class="text-2xl font-extrabold mt-1">119</p>
+            <p class="text-[11px] text-rose-100/90 mt-1">手機直撥免區碼，支援多國語翻譯</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+            <p class="text-xs text-rose-100 font-semibold">🇹🇼 台北駐大阪辦事處</p>
+            <p class="text-lg font-extrabold mt-1">+81-90-8794-4568</p>
+            <p class="text-[11px] text-rose-100/90 mt-1">管轄岡山・兵庫・四國・廣島急難救助</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+            <p class="text-xs text-rose-100 font-semibold">🗣️ JNTO 24H中文救援</p>
+            <p class="text-lg font-extrabold mt-1">050-3816-2787</p>
+            <p class="text-[11px] text-rose-100/90 mt-1">全年無休提供旅遊、醫療與災害口譯</p>
+          </div>
+        </div>
+
+        <div class="bg-black/20 rounded-2xl p-4 text-xs sm:text-sm text-rose-50 leading-relaxed">
+          <p class="font-bold text-white mb-1.5">🚨 自駕事故標準處理 SOP：</p>
+          <p>
+            ① 立即停車開啟雙黃警示燈並將人員移至安全處 → ② 若有人員受傷優先撥打 <strong>119</strong> → ③ 務必撥打 <strong>110</strong> 報警並索取「交通事故證明書」（無此證明保險將失效）→ ④ 致電租車公司 24H 事故專線（車內手套箱附中文卡）或道路救援 JAF <strong>#8139</strong>。
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BACK TO TOP BUTTON (GLASSMORPHISM + SVG) ==================== -->
+  <button id="back-to-top-btn" aria-label="回到頂部" class="fixed bottom-24 right-4 sm:right-6 z-40 w-12 h-12 rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/90 shadow-lg text-slate-700 flex items-center justify-center opacity-0 pointer-events-none translate-y-4 transition-all duration-300 hover:scale-110 hover:bg-blue-600 hover:text-white hover:border-blue-600">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- ==================== BOTTOM CONTROL PANEL (FIXED + GLASSMORPHISM) ==================== -->
+  <div class="fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pt-1 pointer-events-none">
+    <div class="max-w-5xl mx-auto pointer-events-auto bg-white/80 backdrop-blur-xl border border-slate-200/90 shadow-2xl rounded-2xl px-3 py-2.5 flex items-center gap-3">
+      <!-- Left: Detail / Compact Mode Toggle Button (Default: Detail Mode ON in Blue) -->
+      <button id="detail-mode-toggle" class="shrink-0 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
+        <span id="detail-toggle-icon">📖</span>
+        <span id="detail-toggle-label">詳細模式</span>
+      </button>
+
+      <!-- Divider -->
+      <div class="w-px h-6 bg-slate-200 shrink-0"></div>
+
+      <!-- Right: Horizontally Scrollable Day Shortcuts (Centered on Desktop) -->
+      <div id="bottom-day-bar" class="flex-1 flex items-center md:justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VANILLA JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. COMPLETE DATA MODEL (8 DAYS CLOCKWISE SETOUCHI GRAND LOOP)
+      // =========================================================================
+
+      const WEATHER_DATA = [
+        { day: 'Day 1', date: '2/04(四)', city: '岡山市', icon: '⛅', high: 10, low: 2, tip: '傍晚起降偏涼' },
+        { day: 'Day 2', date: '2/05(五)', city: '姬路/鳴門', icon: '☀️', high: 11, low: 3, tip: '跨海橋海風強' },
+        { day: 'Day 3', date: '2/06(六)', city: '德島/高松', icon: '☀️', high: 11, low: 4, tip: '晴朗適合觀潮' },
+        { day: 'Day 4', date: '2/07(日)', city: '琴平/松山', icon: '🌤️', high: 12, low: 4, tip: '父母濱夕陽佳' },
+        { day: 'Day 5', date: '2/08(一)', city: '松山/今治', icon: '☀️', high: 11, low: 3, tip: '海岸能見度高' },
+        { day: 'Day 6', date: '2/09(二)', city: '島波/尾道', icon: '☀️', high: 10, low: 2, tip: '跳島絕景日' },
+        { day: 'Day 7', date: '2/10(三)', city: '鞆浦/倉敷', icon: '🌤️', high: 11, low: 2, tip: '老街微涼好走' },
+        { day: 'Day 8', date: '2/11(四)', city: '岡山/返台', icon: '☀️', high: 11, low: 3, tip: '晴天之國送行' },
+      ];
+
+      // Full route polyline coordinates faithfully tracing Image 2 clockwise loop
+      const ROUTE_POLYLINE_COORDS = [
+        [34.7569, 133.8553], // 岡山桃太郎機場
+        [34.6617, 133.9344], // 岡山市區
+        [34.8394, 134.6939], // 姬路城
+        [34.6490, 134.9970], // 明石
+        [34.6295, 135.0345], // 明石海峽大橋北端
+        [34.5800, 135.0120], // 淡路服務區
+        [34.3400, 134.8100], // 淡路島西岸
+        [34.2389, 134.6361], // 大鳴門橋
+        [34.1720, 134.6094], // 鳴門/德島
+        [34.3428, 134.0466], // 高松市
+        [34.1842, 133.8096], // 金刀比羅宮
+        [34.2022, 133.6494], // 父母濱
+        [33.8520, 132.7864], // 松山・道後溫泉
+        [33.6553, 132.5892], // 下灘站
+        [34.0662, 132.9977], // 今治市
+        [34.1155, 133.0120], // 來島海峽大橋
+        [34.1510, 133.0580], // 大島 龜老山
+        [34.2485, 133.0462], // 大三島 大山祇神社
+        [34.3036, 133.0956], // 生口島 未來心之丘
+        [34.4089, 133.2049], // 尾道市
+        [34.3831, 133.3822], // 鞆之浦
+        [34.5956, 133.7717], // 倉敷美觀地區
+        [34.6650, 133.9360], // 岡山後樂園
+        [34.7569, 133.8553], // 岡山桃太郎機場 (閉環)
+      ];
+
+      const ITINERARY_DAYS = [
+        {
+          dayNum: 1,
+          date: '2027/02/04 (週四)',
+          title: '飛抵晴天之國岡山・取車展開環海冒險',
+          routeBadge: '桃園 TPE → 岡山 OKJ → 岡山市區',
+          driveHours: 0.7,
+          playHours: 3.5,
+          distanceKm: 25,
+          mapCoords: [34.6617, 133.9344],
+          mapLabel: 'Day 1：岡山市區',
+          summary: '台灣虎航 IT714 直飛岡山機場，快速取車後入住岡山站前，品嚐經典多蜜醬豬排丼與 AEON Mall 補貨。',
+          events: [
+            {
+              time: '13:05',
+              emoji: '✈️',
+              title: '搭乘台灣虎航 IT714 直飛日本岡山',
+              location: '桃園國際機場 T1 → 岡山桃太郎機場 OKJ',
+              stayDuration: '2 小時 25 分鐘（飛行）',
+              departTime: '16:30 準時抵達 OKJ',
+              routeDetail: '請於 10:30 前抵達桃園機場第一航廈虎航櫃檯辦理報到（免費手提行李 10kg，託運行李依加購額度）。岡山機場規模精緻，通關領行李通常僅需 25–35 分鐘。',
+              tipsFood: '行前請先完成 Visit Japan Web 截圖，下機後打開 eSIM 即可順暢通關。機上無免費餐食，建議先在桃機美食街用過午餐再登機。',
+              mapQuery: 'Okayama Momotaro Airport'
+            },
+            {
+              time: '17:15',
+              emoji: '🚗',
+              title: '岡山機場周邊租車中心取車＆行前檢查',
+              location: 'Toyota Rent a Car 岡山空港店',
+              stayDuration: '40 分鐘',
+              departTime: '17:55',
+              routeDetail: '入境大廳右轉至租車服務櫃檯報到，搭乘 5 分鐘免費接駁車前往取車。務必核對：台灣駕照正本＋日文譯本＋護照、加購 Zero Excess 全險與借用 ETC 卡。出發後沿縣道 72 號轉國道 53 號南下岡山市區（車程約 35 分鐘）。',
+              tipsFood: '取車時記得拍照錄影車身四角，確認車內 GPS 支援 MapCode 或連接手機 Apple CarPlay / Android Auto，並先熟悉方向燈（右側）與雨刷位置。',
+              mapQuery: 'Toyota Rent a Car Okayama Airport'
+            },
+            {
+              time: '18:45',
+              emoji: '🍽️',
+              title: '晚餐：岡山名物「多蜜醬豬排丼」＆ AEON Mall 採買',
+              location: '味司 野村 (Ajitsukasa Nomura) / AEON Mall 岡山',
+              stayDuration: '1 小時 45 分鐘',
+              departTime: '20:30',
+              routeDetail: '飯店停妥車輛後步行約 8 分鐘即可抵達百年老店「味司 野村」，餐後順道逛西日本最大級「AEON Mall 岡山」（營業至 21:00，超市至 22:00）採買車上飲料、暖暖包與草莓。',
+              tipsFood: '必點「デミカツ丼（多蜜醬豬排丼）」，酥脆炸豬排淋上熬煮多日的濃郁紅酒多蜜醬，底下鋪滿清爽高麗菜絲，是岡山最具代表性的靈魂美食！',
+              mapQuery: 'Ajitsukasa Nomura Okayama'
+            },
+            {
+              time: '20:45',
+              emoji: '🏠',
+              title: '抵達住宿：岡山大和魯內飯店 (Daiwa Roynet Hotel Okayama-Ekimae)',
+              location: '岡山站東口前（徒步 2 分鐘）',
+              stayDuration: '過夜休息',
+              departTime: '翌晨 08:30 出發',
+              routeDetail: '位於岡山站正對面，合作立體停車場就在大樓後方，位置極佳。整理行李並替相機、行動電源充飽電，迎接明天的跨海大橋之旅！',
+              tipsFood: '宵夜若嘴饞，飯店樓下就有便利商店與 BIC CAMERA；明早可於飯店周邊咖啡館快速享用早餐或直接出發。',
+              mapQuery: 'Daiwa Roynet Hotel Okayama-Ekimae'
+            }
+          ]
+        },
+        {
+          dayNum: 2,
+          date: '2027/02/05 (週五)',
+          title: '白鷺國寶姬路城・跨明石海峽與淡路島前進鳴門',
+          routeBadge: '岡山 → 姬路城 → 明石海峽大橋 → 淡路島 → 大鳴門橋 → 鳴門/德島',
+          driveHours: 3.1,
+          playHours: 6.5,
+          distanceKm: 195,
+          mapCoords: [34.2376, 134.6094],
+          mapLabel: 'Day 2：鳴門・德島',
+          summary: '順時針向東出發！朝聖世界文化遺產姬路城，連跨「明石海峽大橋」與「大鳴門橋」，在淡路島品嚐洋蔥漢堡並遠眺海峽絕景。',
+          events: [
+            {
+              time: '08:30',
+              emoji: '🏰',
+              title: '世界遺產國寶「姬路城」與好古園',
+              location: '兵庫縣姬路市（大手門停車場）',
+              stayDuration: '2 小時',
+              departTime: '11:45',
+              routeDetail: '由岡山 IC 上山陽自動車道東行至山陽姬路東 IC（約 1 小時 15 分，約 85 km）。車停「姬路城大手門停車場」，步行 5 分鐘入城登六層天守閣，2 月晴空下的純白白鷺城極為壯觀。',
+              tipsFood: '天守閣內需脫鞋且木梯較陡，建議穿厚襪與好穿脫的鞋。時間充裕可購買「姬路城＋好古園」聯票，比單買更划算！',
+              mapQuery: 'Himeji Castle Hyogo'
+            },
+            {
+              time: '12:35',
+              emoji: '🌉',
+              title: '明石魚之棚商店街「明石燒」＆ 舞子海上散步道',
+              location: '明石海峽大橋北岸（兵庫縣明石・舞子）',
+              stayDuration: '1 小時 30 分鐘',
+              departTime: '14:05',
+              routeDetail: '由姬路沿國道 2 號／第二神明道路開往明石與舞子公園（約 50 分鐘）。先品嚐在地人最愛的明石燒，再到明石海峽大橋橋墩內的「舞子海上散步道」體驗 47 公尺高玻璃棧道俯瞰海峽。',
+              tipsFood: '必吃「ふなまち」或魚之棚老店「たこ磯」的明石燒（玉子燒），軟嫩蛋香包裹明石產Q彈章魚，沾溫熱高湯入口超療癒！',
+              mapQuery: 'Maiko Marine Promenade Akashi Kaikyo Bridge'
+            },
+            {
+              time: '14:20',
+              emoji: '🎡',
+              title: '飛越「明石海峽大橋」→ 淡路服務區摩天輪＆展望台',
+              location: '淡路 SA（下行線・兵庫縣淡路市）',
+              stayDuration: '40 分鐘',
+              departTime: '15:00',
+              routeDetail: '從垂水 IC 正式開上世界最長級吊橋「明石海峽大橋」，通過後立刻切入「淡路 SA（下行）」。這裡擁有全日本最美的海峽星巴克與大摩天輪，能將明石海峽大橋全景盡收眼底。',
+              tipsFood: '必買淡路島限定「洋蔥濃湯」試喝與淡路牛奶霜淇淋，甜度爆表且充滿在地特色。',
+              mapQuery: 'Awaji Service Area Downbound'
+            },
+            {
+              time: '15:50',
+              emoji: '🧅',
+              title: '道之驛「渦之丘 大鳴門橋紀念館」巨型洋蔥＆和牛漢堡',
+              location: '兵庫縣南淡路市（淡路島最南端）',
+              stayDuration: '1 小時 10 分鐘',
+              departTime: '17:00',
+              routeDetail: '沿神戶淡路鳴門自動車道一路南下約 50 分鐘，於「淡路島南 IC」下交流道 3 分鐘即達。在面向大鳴門橋的展望台與超人氣「巨型洋蔥裝置藝術」打卡拍夕陽！',
+              tipsFood: '絕對不能錯過榮獲全國漢堡大賽冠軍的「あわじ島オニオンビーフバーガー（淡路島洋蔥牛肉漢堡）」，厚切酥炸甜洋蔥圈搭配淡路牛，下午茶吃一份超滿足！',
+              mapQuery: 'Uzunooka Onaruto Bridge Memorial Museum'
+            },
+            {
+              time: '17:25',
+              emoji: '🏠',
+              title: '抵達住宿：AoAwo Naruto Resort 鳴門海濱溫泉渡假村',
+              location: '德島縣鳴門市（跨越大鳴門橋即達）',
+              stayDuration: '海景溫泉＆晚餐',
+              departTime: '翌晨 09:00 出發',
+              routeDetail: '跨越大鳴門橋正式踏上四國！從「鳴門北 IC」下交流道僅 3 分鐘即抵達海濱渡假飯店，備有大片免費平面停車場。',
+              tipsFood: '推薦預約館內「彩」鄉土料理自助餐，現切鳴門鯛生魚片、鳴門金時地瓜天婦羅與阿波尾雞吃到飽！飯後別忘了到 8 樓展望露天風呂聽海浪泡湯。',
+              mapQuery: 'AoAwo Naruto Resort Tokushima'
+            }
+          ]
+        },
+        {
+          dayNum: 3,
+          date: '2027/02/06 (週六)',
+          title: '震撼鳴門漩渦・德島拉麵・高松栗林公園與骨付鳥',
+          routeBadge: '鳴門 → 德島市 → 高松栗林公園 → 屋島夕陽 → 高松市區',
+          driveHours: 2.0,
+          playHours: 7.5,
+          distanceKm: 105,
+          mapCoords: [34.3428, 134.0466],
+          mapLabel: 'Day 3：高松市（香川）',
+          summary: '上午近距離欣賞世界三大潮流「鳴門漩渦」，中午大啖濃厚系德島拉麵，下午走進米其林三星庭園「栗林公園」，夜晚以香川名物骨付鳥乾杯！',
+          events: [
+            {
+              time: '09:15',
+              emoji: '🌀',
+              title: '鳴門漩渦「觀潮船」＆ 大鳴門橋「渦之道」玻璃步道',
+              location: '鳴門公園・渦之道（德島縣鳴門市）',
+              stayDuration: '2 小時',
+              departTime: '11:15',
+              routeDetail: '從飯店出發僅 8 分鐘即可抵達鳴門觀光汽船碼頭或鳴門公園。建議先查當日滿潮／干潮時間（大潮前後 1.5 小時漩渦最大），搭「うずしお汽船」近距離衝進漩渦邊緣，再走上橋下 45 公尺的「渦之道」俯瞰。',
+              tipsFood: '若容易暈船請於搭船前 30 分鐘服用暈船藥；2 月橋下風勢強勁，帽子務必收好或繫緊。',
+              mapQuery: 'Uzu no Michi Naruto'
+            },
+            {
+              time: '11:50',
+              emoji: '🍜',
+              title: '午餐：德島靈魂美食「中華そば いのたに（豬谷）」德島拉麵',
+              location: '德島市西大工町',
+              stayDuration: '50 分鐘',
+              departTime: '12:40',
+              routeDetail: '南下德島市區約 30 分鐘（附專屬免費停車場）。這家是將德島拉麵推向全日本的元祖級名店，翻桌率極快。',
+              tipsFood: '必點「中華そば 肉入り（中）＋生蛋＋白飯」！濃郁豚骨醬油湯頭配上鹹甜壽喜燒風味五花肉片，打入生蛋拌著白飯吃是道地德島吃法！',
+              mapQuery: 'Inotani Ramen Tokushima'
+            },
+            {
+              time: '14:00',
+              emoji: '🌲',
+              title: '米其林三星絕美庭園「栗林公園」和船遊湖',
+              location: '香川縣高松市栗林町',
+              stayDuration: '2 小時',
+              departTime: '16:00',
+              routeDetail: '由德島 IC 上高松自動車道西行至高松中央 IC（約 1 小時 10 分，75 km）。車停東門縣營停車場。以紫雲山為借景的江戶大名庭園，一步一景，2 月更有初綻梅花點綴松林。',
+              tipsFood: '強力推薦現場預約「南湖和船（千秋丸）」，由船夫講解欣賞偃月橋絕景；園內「掬月亭」可一邊看湖景一邊品嚐宇治抹茶與和菓子。',
+              mapQuery: 'Ritsurin Garden Takamatsu'
+            },
+            {
+              time: '16:30',
+              emoji: '🌅',
+              title: '屋島展望台「獅子的靈巖」＆ 建築美學 Yashimaaru 賞夕陽',
+              location: '香川縣高松市屋島東町',
+              stayDuration: '1 小時 15 分鐘',
+              departTime: '17:45',
+              routeDetail: '開車沿屋島 Drive Way 上山約 25 分鐘（停車費 ¥300）。站在海拔 292 公尺的平頂火山上，俯瞰高松港、女木島、男木島與瀨戶內海金色夕陽，美得令人屏息。',
+              tipsFood: '展望台旁純白曲線建築「やしまーる」免費入內且有全景咖啡廳；還可以買一組素燒陶瓦（かわらけ）朝海峽擲出祈求開運！',
+              mapQuery: 'Yashima Observation Deck Takamatsu'
+            },
+            {
+              time: '18:30',
+              emoji: '🍗',
+              title: '晚餐：香川名物「一鶴 (Ikkaku)」烤骨付鳥',
+              location: '高松市鍛冶屋町（瓦町／丸龜町商圈）',
+              stayDuration: '1 小時 30 分鐘',
+              departTime: '20:00',
+              routeDetail: '先回飯店辦理入住停好車，步行 6 分鐘前往超人氣「骨付鳥 一鶴 高松店」。建議 18:15 前抽號碼牌避開週六用餐尖峰。',
+              tipsFood: '必點「ひなどり（嫩雞，多汁鮮嫩）」與「おやどり（老雞，嚼勁十足）」，再點一份「むすび（飯糰）」沾盤底蒜香雞油，配生啤酒堪稱人生極致享受！',
+              mapQuery: 'Ikkaku Takamatsu Bone-in Chicken'
+            },
+            {
+              time: '20:15',
+              emoji: '🏠',
+              title: '抵達住宿：JR 飯店克萊門特高松 (JR Hotel Clement Takamatsu)',
+              location: '高松港＆JR高松站旁（步行 1 分鐘）',
+              stayDuration: '過夜休息',
+              departTime: '翌晨 08:30 出發',
+              routeDetail: '面海景觀極佳的高松地標星級飯店，附設地下停車場（住客優惠價）。晚上可順道散步至高松港看「Liminal Air-core-」紅白雙柱藝術品夜景。',
+              tipsFood: '旁邊「高松 Symbol Tower」與「北濱 Alley」文青倉庫群距離極近，適合飯後散步消化。',
+              mapQuery: 'JR Hotel Clement Takamatsu'
+            }
+          ]
+        },
+        {
+          dayNum: 4,
+          date: '2027/02/07 (週日)',
+          title: '讚岐烏龍麵・金刀比羅宮 785 階・父母濱天空之鏡→道後溫泉',
+          routeBadge: '高松 → 金刀比羅宮 → 父母濱天空之鏡 → 松山道後溫泉',
+          driveHours: 3.0,
+          playHours: 7.0,
+          distanceKm: 185,
+          mapCoords: [33.8520, 132.7864],
+          mapLabel: 'Day 4：松山・道後溫泉',
+          summary: '品嚐正宗讚岐手打烏龍麵、挑戰一生必參拜一次的金刀比羅宮，傍晚守候日本烏尤尼「父母濱天空之鏡」，入夜直奔三千年歷史道後溫泉洗去疲憊！',
+          events: [
+            {
+              time: '08:45',
+              emoji: '🥢',
+              title: '香川晨間烏龍麵巡禮「手打十段 うどんバカ一代」',
+              location: '高松市多賀町',
+              stayDuration: '45 分鐘',
+              departTime: '09:30',
+              routeDetail: '從飯店開車約 10 分鐘（備有免費停車場）。來到烏龍麵縣香川，怎能不體驗在地人的「早安烏龍麵」文化！',
+              tipsFood: '鎮店必點「釜バターうどん（奶油黑胡椒生蛋乾拌烏龍麵）」，號稱日式培根蛋麵，剛起鍋彈牙麵條拌融奶油與生蛋，香濃順口完全停不下來！',
+              mapQuery: 'Udon Baka Ichidai Takamatsu'
+            },
+            {
+              time: '10:20',
+              emoji: '⛩️',
+              title: '一生必參拜一次「金刀比羅宮」785 階挑戰',
+              location: '香川縣仲多度郡琴平町',
+              stayDuration: '2 小時 30 分鐘',
+              departTime: '12:50',
+              routeDetail: '沿國道 32 號向西南行駛約 50 分鐘抵達琴平，車停表參道周邊私人停車場（¥500/次）。沿石階一路參拜至御本宮（共 785 階），祈求航海與行車平安！',
+              tipsFood: '表參道店家免費借木頭手杖，下山時一定要買一杯超可愛的「おいり（嫁入彩球）」霜淇淋，以及御本宮限定的「幸福黃色御守」！午餐可於「中野烏龍麵學校」或參道餐廳享用。',
+              mapQuery: 'Kotohiragu Shrine Kagawa'
+            },
+            {
+              time: '13:45',
+              emoji: '🪙',
+              title: '寬永通寶「錢形砂繪」琴彈公園展望台',
+              location: '香川縣觀音寺市有明町',
+              stayDuration: '45 分鐘',
+              departTime: '14:30',
+              routeDetail: '由琴平西行約 40 分鐘抵達觀音寺市琴彈公園山頂展望台（免費停車）。俯瞰長寬逾百公尺的巨大沙畫銅錢，傳說親眼看見就能「健康長壽、一生不缺錢」！',
+              tipsFood: '展望台為單行道上山，請留意緩慢會車；拍完招財沙畫後前往父母濱僅需 20 分鐘車程。',
+              mapQuery: 'Zenigata Sunae Kanonji'
+            },
+            {
+              time: '15:00',
+              emoji: '🪞',
+              title: '日本烏尤尼「父母濱 (Chichibugahama)」天空之鏡絕景',
+              location: '香川縣三豐市仁尾町',
+              stayDuration: '2 小時 15 分鐘',
+              departTime: '17:15',
+              routeDetail: '抵達瀨戶內海人氣第一的夕陽聖地（大片免費停車場）。2 月初日落時間約 17:40，建議提前抵達先在海灘旁海景咖啡廳「BAKE STUDIO OKAZAKI」或「KAKIGORI CAFE ひむろ」喝杯熱飲，等魔幻時刻再下沙灘找潮池拍鏡面倒影！',
+              tipsFood: '拍攝秘訣：蹲低將手機倒過來貼近水面拍，並請同行夥伴站在潮池對岸跳躍或拿雨傘剪影！沙灘風大，請備好防風衣物與濕紙巾擦腳。',
+              mapQuery: 'Chichibugahama Beach Mitoyo'
+            },
+            {
+              time: '19:15',
+              emoji: '🏠',
+              title: '抵達住宿：道後溫泉「茶玻瑠 (Chaharu)」或「道後館」',
+              location: '愛媛縣松山市道後湯月町',
+              stayDuration: '千年名湯＆溫泉街夜遊',
+              departTime: '翌晨 09:00 出發',
+              routeDetail: '由三豐鳥坂 IC 上松山自動車道一路西行至松山 IC（約 1 小時 50 分，120 km），再轉往道後溫泉區入住。飯店頂樓露天溫泉可眺望松山城夜景！',
+              tipsFood: '提醒：若預訂含晚餐方案請確認最晚入席時間（通常為 19:30）；若採一泊朝食方案，則可穿浴衣悠閒散步至「道後溫泉本館」拍照，並在道後商店街吃「鯛めし（宇和島鯛魚飯）」與喝蜜柑汁水龍頭！',
+              mapQuery: 'Dogo Onsen Honkan Matsuyama'
+            }
+          ]
+        },
+        {
+          dayNum: 5,
+          date: '2027/02/08 (週一)',
+          title: '道後晨湯・松山城纜車・最美海景下灘站→今治燒豚玉子飯',
+          routeBadge: '道後溫泉 → 松山城 → 下灘站 → 今治毛巾美術館 → 今治市',
+          driveHours: 2.3,
+          playHours: 7.0,
+          distanceKm: 115,
+          mapCoords: [34.0662, 132.9977],
+          mapLabel: 'Day 5：今治市（愛媛）',
+          summary: '漫步夏目漱石筆下的道後與松山城，順遊神隱少女般絕美的「JR下灘站」，午後北上毛巾之都「今治」養精蓄銳，準備明天征服島波海道！',
+          events: [
+            {
+              time: '08:30',
+              emoji: '♨️',
+              title: '道後溫泉本館巡禮・少爺機關鐘＆道後飛鳥乃湯泉',
+              location: '松山市道後溫泉商店街',
+              stayDuration: '1 小時 30 分鐘',
+              departTime: '10:00',
+              routeDetail: '享用飯店早餐與晨間泡湯後，步行逛「道後ハイカラ通り」商店街。整點在「放生園」欣賞少爺機關鐘音樂表演，體驗免費足湯，並打卡充滿神隱少女氛圍的道後溫泉本館外觀。',
+              tipsFood: '必逛「愛媛の食卓 1970」體驗超過 10 種不同品種的蜜柑汁水龍頭評比，還有老字號「一六本舖」柚子餡一六塔！',
+              mapQuery: 'Botchan Karakuri Clock Dogo'
+            },
+            {
+              time: '10:20',
+              emoji: '🏯',
+              title: '現存十二天守「松山城」單人吊椅纜車登城',
+              location: '松山市丸之內（大街道纜車站）',
+              stayDuration: '2 小時',
+              departTime: '12:20',
+              routeDetail: '車停大街道周邊停車場（距道後 15 分鐘）。搭乘超有趣的開放式單人吊椅（Lift）緩緩登上勝山山頂，360 度遠眺松山市景與瀨戶內海！',
+              tipsFood: '下山後在大街道商圈「かどや 大街道店」或「五志喜」享用午餐，必吃「宇和島鯛魚飯（生鯛魚片淋秘製醬汁與生蛋拌飯）」或「松山五色麵」！',
+              mapQuery: 'Matsuyama Castle Ropeway Station'
+            },
+            {
+              time: '13:50',
+              emoji: '🚃',
+              title: '日本最美無人海景車站「JR 下灘站」',
+              location: '愛媛縣伊予市雙海町',
+              stayDuration: '50 分鐘',
+              departTime: '14:40',
+              routeDetail: '沿伊予灘海岸線國道 378 號西南行約 45 分鐘（沿途海景極美！），車停車站旁免費臨時停車場。單一月台、簡樸候車亭與一望無際的湛藍瀨戶內海構成如電影般的畫面。',
+              tipsFood: '月台旁常駐超人氣咖啡餐車「下灘珈琲」，來一杯現沖手沖咖啡或愛媛溫蜜柑汁配海景，愜意度滿分！',
+              mapQuery: 'Shimonada Station Ehime'
+            },
+            {
+              time: '16:10',
+              emoji: '🧣',
+              title: '今治「毛巾美術館 (Towel Museum)」歐風花園與姆明展',
+              location: '愛媛縣今治市朝倉上',
+              stayDuration: '1 小時 20 分鐘',
+              departTime: '17:30',
+              routeDetail: '沿松山道轉今治小松道北上約 1 小時 15 分抵達今治市。參觀世界頂級「今治毛巾」織造工藝，必拍由 1,800 捲彩色棉線組成的彩虹起司牆與常設姆明（嚕嚕米）毛巾藝術展。',
+              tipsFood: '一樓伴手禮館的今治認證毛巾觸感極致柔軟且吸水力驚人，非常適合帶回台灣自用或送長輩！',
+              mapQuery: 'Towel Museum Imabari'
+            },
+            {
+              time: '18:10',
+              emoji: '🍳',
+              title: '晚餐：今治 B 級美食王者「白樂天」燒豚玉子飯',
+              location: '愛媛縣今治市常盤町',
+              stayDuration: '1 小時',
+              departTime: '19:10',
+              routeDetail: '由毛巾美術館開車進今治市區約 20 分鐘（備有免費停車場）。品嚐今治市發源的國民靈魂中華料理。',
+              tipsFood: '招牌「焼豚玉子飯」在熱騰騰白飯上鋪滿秘製甜鹹醬汁叉燒肉，再蓋上兩顆金黃半熟荷包蛋，戳破蛋黃攪拌大口扒飯，美味到令人難忘！',
+              mapQuery: 'Hakurakuten Imabari'
+            },
+            {
+              time: '19:25',
+              emoji: '🏠',
+              title: '抵達住宿：今治國際飯店 (Imabari Kokusai Hotel)',
+              location: '愛媛縣今治市旭町（免費停車場）',
+              stayDuration: '過夜休息',
+              departTime: '翌晨 08:30 出發',
+              routeDetail: '今治市區最高地標飯店，距離島波海道起點「今治北 IC」僅 15 分鐘車程。住客可享館內天然溫泉大浴場，高樓層房間更可遠眺來島海峽大橋夜景。',
+              tipsFood: '今晚早點休息，明天就是整趟旅程最高潮的「島波海道跳島自駕」與「尾道山城散步」！',
+              mapQuery: 'Imabari Kokusai Hotel'
+            }
+          ]
+        },
+        {
+          dayNum: 6,
+          date: '2027/02/09 (週二)',
+          title: '絕美「島波海道」六橋跳島自駕・尾道千光寺夕陽與貓之細道',
+          routeBadge: '今治 → 來島海峽大橋 → 大島龜老山 → 大三島 → 生口島未來心之丘 → 尾道',
+          driveHours: 2.2,
+          playHours: 7.5,
+          distanceKm: 88,
+          mapCoords: [34.4089, 133.2049],
+          mapLabel: 'Day 6：尾道市（廣島）',
+          summary: '被 CNN 譽為世界最美跨海公路之一！由南往北串聯大島、大三島、生口島，俯瞰三連吊橋與純白大理石丘陵，黃昏抵達文青坡道山城尾道！',
+          events: [
+            {
+              time: '08:50',
+              emoji: '🌉',
+              title: '飛越「來島海峽大橋」→ 大島「龜老山展望公園」',
+              location: '愛媛縣今治市吉海町（大島）',
+              stayDuration: '1 小時',
+              departTime: '09:50',
+              routeDetail: '從今治北 IC 上「西瀨戶自動車道（島波海道）」，跨過世界首座三連懸索橋「來島海峽大橋」，下大島南 IC 沿山路開 15 分鐘至建築大師隈研吾設計的下沉式展望台！',
+              tipsFood: '這裡是公認「島波海道第一絕景」！上午順光拍攝來島海峽大橋與星羅棋布的小島最清晰，觀景台旁小賣部的「藻鹽冰淇淋」必吃！',
+              mapQuery: 'Kirosan Observatory Park Oshima'
+            },
+            {
+              time: '10:30',
+              emoji: '⛩️',
+              title: '大三島「大山祇神社」千年神木＆多田羅島波公園',
+              location: '愛媛縣今治市大三島町',
+              stayDuration: '1 小時 30 分鐘',
+              departTime: '12:00',
+              routeDetail: '續往北經伯方大島大橋與大三島橋抵達大三島（約 35 分鐘）。參拜日本總鎮守「大山祇神社」，境內樹齡 2,600 年的巨樟令人震撼；隨後順路停靠「道之驛 多田羅島波公園」與絕美斜張橋「多田羅大橋」合影。',
+              tipsFood: '午餐強烈推薦大山祇神社門前的超高 CP 值海味食堂「大漁」海鮮丼（建議 11:00 前先去門口紙本登記候位），或於多田羅公園品嚐現炸海味與蜜柑霜淇淋！',
+              mapQuery: 'Oyamazumi Shrine Omishima'
+            },
+            {
+              time: '12:30',
+              emoji: '🍋',
+              title: '生口島「耕三寺博物館・未來心之丘」＆ 瀨戶田檸檬街',
+              location: '廣島縣尾道市瀨戶田町',
+              stayDuration: '2 小時',
+              departTime: '14:30',
+              routeDetail: '跨越多田羅大橋正式進入廣島縣！下生口島南 IC 約 10 分鐘抵達「耕三寺」。穿過華麗佛殿登上山頂「未來心之丘」，整片 5,000 平方公尺義大利純白大理石雕塑在藍天下宛如希臘聖托里尼！',
+              tipsFood: '生口島是日本第一檸檬產地！必逛「しおまち商店街」吃「岡哲商店」炸牛肉可樂餅，以及「島ごころ」現烤瀨戶田檸檬蛋糕當伴手禮。',
+              mapQuery: 'Miraishin no Oka Kosanji'
+            },
+            {
+              time: '15:20',
+              emoji: '🐱',
+              title: '尾道「千光寺纜車」・Peak 展望台夕陽＆貓之細道散步',
+              location: '廣島縣尾道市東土堂町',
+              stayDuration: '2 小時 30 分鐘',
+              departTime: '17:50',
+              routeDetail: '經生口橋、因島大橋與新尾道大橋抵達本州尾道市（約 40 分鐘）。車停千光寺山纜車站周邊或尾道站海濱停車場。搭纜車登頂「千光寺頂上展望台 PEAK」俯瞰尾道水道與夕陽，再沿「文學小道 → 千光寺 → 貓之細道」悠閒漫步下山尋找招財福石貓與慵懶街貓。',
+              tipsFood: '下山途中可到古民家咖啡「梟の館」或海濱倉庫「ONOMICHI U2」喝杯精品咖啡，感受獨一無二的昭和海港文青氣息。',
+              mapQuery: 'Senkoji Ropeway Onomichi'
+            },
+            {
+              time: '18:10',
+              emoji: '🍜',
+              title: '晚餐：正宗「尾道拉麵」背脂醬油風味（壹番館或朱華園系名店）',
+              location: '廣島縣尾道市土堂（海岸通）',
+              stayDuration: '1 小時',
+              departTime: '19:10',
+              routeDetail: '沿尾道海岸通步行即可抵達多間排隊尾道拉麵名店（如：尾道ラーメン 壱番館、喰海、東珍康）。',
+              tipsFood: '尾道拉麵靈魂在於「瀨戶內海小魚乾高湯＋雞骨醬油＋大塊香滑豬背脂」搭配扁平細麵，喝起來鮮甜不膩口，冷冷的 2 月夜晚吃一碗幸福感破表！',
+              mapQuery: 'Onomichi Ramen Ichibankan'
+            },
+            {
+              time: '19:25',
+              emoji: '🏠',
+              title: '抵達住宿：尾道皇家飯店 / HOTEL CYCLE (ONOMICHI U2)',
+              location: '廣島縣尾道市西御所町（尾道港畔）',
+              stayDuration: '海港夜景休息',
+              departTime: '翌晨 09:00 出發',
+              routeDetail: '位於尾道水道旁，由舊海運倉庫改建的極致工業風設計旅店（或選擇鄰近附停車位之尾道港濱飯店），夜晚吹著海風欣賞對岸向島燈火與渡輪往來。',
+              tipsFood: '推薦順道在 ONOMICHI U2 內的「Butti Bakery」買好明天早餐要吃的天然酵母麵包！',
+              mapQuery: 'ONOMICHI U2 Hotel Cycle'
+            }
+          ]
+        },
+        {
+          dayNum: 7,
+          date: '2027/02/10 (週三)',
+          title: '崖上的波妞海港「鞆之浦」・倉敷美觀白壁老街與三井 Outlet',
+          routeBadge: '尾道 → 鞆之浦 → 倉敷美觀地區 → 三井 Outlet 倉敷',
+          driveHours: 1.6,
+          playHours: 7.5,
+          distanceKm: 72,
+          mapCoords: [34.5956, 133.7717],
+          mapLabel: 'Day 7：倉敷美觀地區',
+          summary: '走進宮崎駿《崖上的波妞》靈感小鎮「鞆之浦」，午後抵達夢幻白壁運河「倉敷美觀地區」品嚐水果聖代，傍晚最後衝刺倉敷三井 Outlet 購物！',
+          events: [
+            {
+              time: '09:40',
+              emoji: '⛵',
+              title: '《崖上的波妞》靈感港町「鞆之浦 (Tomonoura)」',
+              location: '廣島縣福山市鞆町',
+              stayDuration: '2 小時',
+              departTime: '11:40',
+              routeDetail: '由尾道沿國道 2 號轉縣道 22 號南下約 40 分鐘抵達鞆之浦（停市營停車場）。漫步江戶時代留存至今的「常夜燈」石造燈塔，登上「醫王寺」或「對潮樓」欣賞被譽為「日東第一形勝」的仙醉島海景。',
+              tipsFood: '在常夜燈旁的「いろは丸」海景咖啡廳喝杯咖啡，別忘了品嚐福山名物「鯛魚竹輪」與「保命酒」風味冰淇淋。',
+              mapQuery: 'Joyato Lighthouse Tomonoura'
+            },
+            {
+              time: '12:50',
+              emoji: '🛶',
+              title: '倉敷美觀地區：白壁老街、倉敷川遊船＆大原美術館',
+              location: '岡山縣倉敷市本町・中央',
+              stayDuration: '3 小時 30 分鐘',
+              departTime: '16:20',
+              routeDetail: '向東駛回岡山縣倉敷市約 1 小時（48 km），車停「倉敷市營中央停車場」或飯店停車場。漫步江戶黑瓦白壁與垂柳交織的倉敷川，可至「倉敷館觀光案內所」購買 20 分鐘小船遊河體驗，並逛「倉敷丹寧街（牛仔褲聖地）」與「林源十郎商店」紙膠帶文創。',
+              tipsFood: '午餐推薦「倉敷うどん ぶっかけふるいち」或「三宅商店」咖哩；下午茶必吃「くらしき桃子」冬季限定岡山草莓聖代，或「有鄰庵」微笑布丁！',
+              mapQuery: 'Kurashiki Bikan Historical Quarter'
+            },
+            {
+              time: '16:40',
+              emoji: '🛍️',
+              title: '最後血拚採買：三井 Outlet Park 倉敷＆ Ario 商場',
+              location: '岡山縣倉敷市壽町（JR倉敷站北口）',
+              stayDuration: '2 小時 30 分鐘',
+              departTime: '19:10',
+              routeDetail: '距離美觀地區開車僅 6 分鐘（或步行 15 分鐘）。匯集超過 120 個日系與歐美品牌，旁邊連通 Ario 大型商場與阿卡將、藥妝店，一站買齊伴手禮與冬季折扣服飾！',
+              tipsFood: '記得出示護照至服務中心領取外國人專屬折扣券，並確認回程虎航託運行李重量，別買到超重囉！',
+              mapQuery: 'Mitsui Outlet Park Kurashiki'
+            },
+            {
+              time: '19:30',
+              emoji: '🏠',
+              title: '抵達住宿：倉敷常春藤廣場飯店 (Kurashiki Ivy Square) 或 倉敷皇家公園飯店',
+              location: '岡山縣倉敷市本町（美觀地區內）',
+              stayDuration: '白壁夜色散步＆整理戰利品',
+              departTime: '翌晨 09:00 出發',
+              routeDetail: '由明治時代紅磚紡織廠改建的經典歷史飯店（附大型平面停車場），走出大門就是夜晚點燈的倉敷美觀運河，人潮散去後靜謐得像一幅水墨畫！',
+              tipsFood: '倉敷夜間點燈至 21:00（冬季至 21:00），推薦飯後沿倉敷川散步拍下無人的絕美倒影照。',
+              mapQuery: 'Kurashiki Ivy Square Hotel'
+            }
+          ]
+        },
+        {
+          dayNum: 8,
+          date: '2027/02/11 (週四)',
+          title: '日本三大名園「岡山後樂園」・吉備津神社・滿載而歸返抵台灣',
+          routeBadge: '倉敷 → 吉備津神社 → 岡山後樂園/岡山城 → 岡山機場還車 → 桃園 TPE',
+          driveHours: 1.3,
+          playHours: 5.5,
+          distanceKm: 60,
+          mapCoords: [34.7569, 133.8553],
+          mapLabel: 'Day 8：岡山後樂園→機場',
+          summary: '最終日回到環海起點「岡山」！參拜桃太郎傳說「吉備津神社」360 公尺迴廊，巡禮三大名園「岡山後樂園」與烏城，從容還車搭虎航 IT715 平安返家！',
+          events: [
+            {
+              time: '09:15',
+              emoji: '🍑',
+              title: '桃太郎傳說國寶「吉備津神社」360 公尺絕美迴廊',
+              location: '岡山縣岡山市北區吉備津',
+              stayDuration: '1 小時 10 分鐘',
+              departTime: '10:25',
+              routeDetail: '從倉敷出發僅 25 分鐘（免費停車場）。參拜日本唯一「比翼入母屋造」國寶正殿，漫步順著地勢起伏延伸的 360 公尺木造長迴廊，光影層次超適合拍照！',
+              tipsFood: '境內販售可愛的「桃子造型御守」，祈求除厄與旅途平安，作為收尾紀念品再適合不過。',
+              mapQuery: 'Kibitsu Shrine Okayama'
+            },
+            {
+              time: '11:00',
+              emoji: '🏯',
+              title: '日本三大名園「岡山後樂園」＆ 漆黑「岡山城（烏城）」',
+              location: '岡山縣岡山市北區後樂園',
+              stayDuration: '2 小時 45 分鐘',
+              departTime: '13:45',
+              routeDetail: '驅車約 25 分鐘至後樂園大停車場。先漫步寬闊典雅的三大名園「後樂園」（2 月梅林正值賞花季！），再跨過旭川月見橋登上重新翻修完成的漆黑金飾「岡山城」天守閣。',
+              tipsFood: '午餐推薦後樂園對面「城見茶屋」或市區「吾妻壽司」品嚐岡山名物「祭りずし（岡山散壽司）」與冬季鮮甜「日生牡蠣」！',
+              mapQuery: 'Okayama Korakuen Garden'
+            },
+            {
+              time: '14:20',
+              emoji: '⛽',
+              title: '岡山機場周邊滿油還車＆結算 ETC 通行費',
+              location: '岡山桃太郎機場周邊租車中心',
+              stayDuration: '45 分鐘',
+              departTime: '15:05 接駁至機場',
+              routeDetail: '沿國道 53 號北上往岡山機場（約 35 分鐘）。在租車中心前最近的加油站（如 ENEOS 岡山空港前）加滿 Regular 紅槍汽油並索取收據。還車驗車、現場以信用卡結算 8 天 ETC 過路費後，搭 5 分鐘免費接駁車前往航廈。',
+              tipsFood: '建議預留至少 2.5 小時抵達機場周邊還車，完全不趕時間；岡山機場 2 樓出發大廳伴手禮店可做最後衝刺（吉備糰子、白桃果凍、廣島楓葉饅頭通通有！）。',
+              mapQuery: 'Okayama Momotaro Airport'
+            },
+            {
+              time: '17:55',
+              emoji: '✈️',
+              title: '搭乘台灣虎航 IT715 直飛返台（20:00 抵達桃園）',
+              location: '岡山桃太郎機場 OKJ → 桃園國際機場 TPE T1',
+              stayDuration: '3 小時 05 分鐘（飛行）',
+              departTime: '20:00 抵達台灣',
+              routeDetail: '15:55 開櫃辦理登機與行李託運，通過安檢後於免稅店最後補買白色戀人、ROYCE 巧克力或清酒。17:55 準時起飛，帶著滿滿瀨戶內海海風與回憶歸國！',
+              tipsFood: '岡山機場出境後餐飲選擇較少，建議進海關前先在 2 樓餐廳吃碗拉麵或買好御飯糰！',
+              mapQuery: 'Taiwan Taoyuan International Airport Terminal 1'
+            },
+            {
+              time: '21:15',
+              emoji: '🏠',
+              title: '抵達住宿：平安返抵台北溫暖的家（8 天環海大縱走圓滿達成！）',
+              location: '台北市 / 台灣溫暖的家',
+              stayDuration: '圓滿收尾',
+              departTime: '期待下一趟日本自駕旅程',
+              routeDetail: '20:00 降落桃園國際機場第一航廈，領取行李搭乘機捷／接駁車平安返家。將這趟橫跨 6 縣市、845 公里的瀨戶內海絕景珍藏於心！',
+              tipsFood: '回家後記得把所有記帳收據整理一下，看看本網頁「實用工具」裡的總花費統計喔！',
+              mapQuery: 'Taipei Main Station'
+            }
+          ]
+        }
+      ];
+
+      const FOOD_SPOTS = [
+        {
+          name: '味司 野村 (Ajitsukasa Nomura)',
+          category: '在地名物',
+          day: 'Day 1',
+          location: '岡山市北區平和町',
+          price: '¥1,100–¥1,600',
+          mustOrder: '多蜜醬豬排丼 (デミカツ丼)',
+          review: '創業於昭和 6 年的岡山元祖名店！酥脆炸里肌淋上甘醇濃郁的秘製多蜜醬，配上清爽高麗菜絲，是降落岡山的第一頓必吃。',
+          mapQuery: 'Ajitsukasa Nomura Okayama'
+        },
+        {
+          name: 'たこ磯 (Takoiso) 明石燒',
+          category: '海鮮',
+          day: 'Day 2',
+          location: '兵庫縣明石市 魚之棚商店街',
+          price: '¥800–¥1,200',
+          mustOrder: '明石玉子燒（章魚／星鰻混搭）',
+          review: '明石海峽急流孕育出的彈牙章魚，包在入口即化的高湯嫩蛋裡，沾著溫熱昆布柴魚高湯享用，鮮甜滋味驚艷味蕾。',
+          mapQuery: 'Takoiso Akashi Uonotana'
+        },
+        {
+          name: '淡路島漢堡 渦之丘店',
+          category: '早午餐',
+          day: 'Day 2',
+          location: '兵庫縣南淡路市 渦之丘紀念館',
+          price: '¥900–¥1,400',
+          mustOrder: '全國冠軍淡路島洋蔥牛肉漢堡',
+          review: '選用糖度堪比水果的淡路島洋蔥厚切酥炸，夾入多汁淡路牛排與秘製番茄醬，配著大鳴門橋海景大口咬下超犯規！',
+          mapQuery: 'Awajishima Burger Uzunooka'
+        },
+        {
+          name: '中華そば いのたに (豬谷) 本店',
+          category: '中式/亞洲',
+          day: 'Day 3',
+          location: '德島市西大工町',
+          price: '¥850–¥1,150',
+          mustOrder: '肉入中華拉麵＋生蛋＋白飯',
+          review: '茶系德島拉麵代表！濃郁醬油豚骨湯頭鋪滿鹹甜壽喜燒五花肉片，加顆生蛋滑順解膩，據說是全日本最適合配白飯的拉麵。',
+          mapQuery: 'Inotani Ramen Tokushima'
+        },
+        {
+          name: '骨付鳥 一鶴 (Ikkaku) 高松店',
+          category: '在地名物',
+          day: 'Day 3',
+          location: '香川縣高松市鍛冶屋町',
+          price: '¥1,500–¥2,500',
+          mustOrder: '嫩雞 (ひなどり)＋飯糰＋高麗菜',
+          review: '高松夜晚絕對必訪的排隊神店！獨門辛香料烤至表皮金黃酥脆、肉汁四溢，把飯糰沾滿盤底蒜香雞油吃完全停不下來。',
+          mapQuery: 'Ikkaku Takamatsu'
+        },
+        {
+          name: '手打十段 うどんバカ一代',
+          category: '早午餐',
+          day: 'Day 4',
+          location: '香川縣高松市多賀町',
+          price: '¥600–¥900',
+          mustOrder: '奶油黑胡椒生蛋烏龍麵 (釜バター)',
+          review: '清晨 6 點就開門的傳奇讚岐烏龍麵！剛起鍋的手打極彈麵條拌入厚切奶油、粗粒黑胡椒與溫玉，宛如日式奶油培根麵般銷魂。',
+          mapQuery: 'Udon Baka Ichidai Takamatsu'
+        },
+        {
+          name: 'かどや (Kadoya) 大街道店',
+          category: '海鮮',
+          day: 'Day 5',
+          location: '愛媛縣松山市大街道',
+          price: '¥1,800–¥2,600',
+          mustOrder: '宇和島鯛魚飯 (宇和島鯛めし)',
+          review: '與炊飯版不同，宇和島流派是將冰涼鮮甜的生鯛魚片浸泡在特調柴魚醬油與生蛋黃中，豪邁倒在熱飯上，鮮美無比！',
+          mapQuery: 'Kadoya Okaido Matsuyama'
+        },
+        {
+          name: '白樂天 (Hakurakuten) 今治本店',
+          category: '中式/亞洲',
+          day: 'Day 5',
+          location: '愛媛縣今治市常盤町',
+          price: '¥950–¥1,300',
+          mustOrder: '元祖燒豚玉子飯＋糖醋雞塊',
+          review: '今治市民的驕傲！軟嫩炙燒叉燒鋪滿白飯，淋上微甜秘傳醬汁並蓋上雙半熟荷包蛋，簡單直球的極致滿足感。',
+          mapQuery: 'Hakurakuten Imabari'
+        },
+        {
+          name: 'お食事処 大漁 (Tairyo) 海鮮丼',
+          category: '海鮮',
+          day: 'Day 6',
+          location: '愛媛縣今治市大三島（大山祇神社前）',
+          price: '¥680–¥1,500',
+          mustOrder: '特上海鮮丼 (全部のせ丼)',
+          review: '島波海道最狂 CP 值排隊食堂！新鮮海膽、鮭魚卵、鮪魚、鯛魚鋪滿滿只要千圓上下，建議 11 點前搶先現場登記候位。',
+          mapQuery: 'Tairyo Omishima'
+        },
+        {
+          name: '島ごころ SETODA 檸檬蛋糕',
+          category: '小吃甜點',
+          day: 'Day 6',
+          location: '廣島縣尾道市生口島（耕三寺旁）',
+          price: '¥300–¥1,200',
+          mustOrder: '現烤瀨戶田檸檬蛋糕＆檸檬氣泡飲',
+          review: '使用 100% 瀨戶田產無農藥黃檸檬皮手工切製，剛出爐外酥內鬆、香氣撲鼻，沒有人工香精的酸澀，是島波海道最強伴手禮。',
+          mapQuery: 'Shimagokoro Setoda'
+        },
+        {
+          name: '尾道ラーメン 壱番館',
+          category: '中式/亞洲',
+          day: 'Day 6',
+          location: '廣島縣尾道市土堂（海岸通）',
+          price: '¥850–¥1,200',
+          mustOrder: '角煮尾道拉麵＋煎餃',
+          review: '瀨戶內海小魚乾鮮味與醇厚醬油完美融合，浮在表面的豬背脂帶來迷人脂香卻絲毫不油膩，配著尾道港夜景享用超治癒。',
+          mapQuery: 'Onomichi Ramen Ichibankan'
+        },
+        {
+          name: 'くらしき桃子 (倉敷桃子) 總本店',
+          category: '小吃甜點',
+          day: 'Day 7',
+          location: '岡山縣倉敷市本町（美觀地區）',
+          price: '¥1,400–¥2,200',
+          mustOrder: '冬季限定岡山草莓聖代／白桃義式冰淇淋',
+          review: '水果王國岡山必訪甜點朝聖地！2 月正值岡山完熟草莓盛產季，層層堆疊鮮果、生乳冰淇淋與果凍，視覺與味覺雙重饗宴。',
+          mapQuery: 'Kurashiki Momoko Main Store'
+        },
+        {
+          name: '有鄰庵 (Yurinan) 微笑布丁',
+          category: '小吃甜點',
+          day: 'Day 7',
+          location: '岡山縣倉敷市本町（美觀地區）',
+          price: '¥500–¥1,300',
+          mustOrder: '幸福微笑布丁 (しあわせプリン)＋生蛋拌飯',
+          review: '百年町家改建的人氣小店！傳說吃完笑臉布丁、兩週後回想起倉敷就會降臨幸福，濃郁蛋奶香配焦糖非常綿密。',
+          mapQuery: 'Yurinan Kurashiki'
+        },
+        {
+          name: '吾妻壽司 (Azuma Sushi) 岡山站店',
+          category: '海鮮',
+          day: 'Day 8',
+          location: '岡山縣岡山市（岡山站 Suncity 內）',
+          price: '¥1,800–¥3,000',
+          mustOrder: '岡山名物祭典散壽司＋冬季鮮牡蠣料理',
+          review: '創業百年以上老店！將瀨戶內海鮮蝦、星鰻、鰆魚與季節蔬菜華麗鋪陳在醋飯上，返台前再品嚐一口冬季肥美日生牡蠣完美收官。',
+          mapQuery: 'Azuma Sushi Okayama Station'
+        }
+      ];
+
+      const ACCOMMODATIONS = [
+        {
+          day: 'Day 1 (2/04)',
+          city: '岡山市',
+          name: '岡山大和魯內飯店 (Daiwa Roynet Hotel Okayama-Ekimae)',
+          roomType: '標準雙床房 (Standard Twin · 24㎡)',
+          checkinCutoff: '14:00 – 24:00（24小時櫃檯）',
+          parking: '合作立體停車場（約 ¥1,200/晚）',
+          note: '位於岡山站正對面，下樓即藥妝與 BIC CAMERA，採買最便利。',
+          mapQuery: 'Daiwa Roynet Hotel Okayama-Ekimae'
+        },
+        {
+          day: 'Day 2 (2/05)',
+          city: '德島縣鳴門市',
+          name: 'AoAwo Naruto Resort 鳴門海濱溫泉渡假村',
+          roomType: '海景和洋室 (Ocean View Twin · 34㎡)',
+          checkinCutoff: '15:00 – 20:00（含晚餐最晚 19:00 前報到）',
+          parking: '館內大型平面停車場（住客免費）',
+          note: '跨越大鳴門橋即達！附設展望海景天然溫泉與鳴門鯛鄉土自助餐。',
+          mapQuery: 'AoAwo Naruto Resort'
+        },
+        {
+          day: 'Day 3 (2/06)',
+          city: '香川縣高松市',
+          name: 'JR 飯店克萊門特高松 (JR Hotel Clement Takamatsu)',
+          roomType: '高樓層海景雙床房 (Harbor View · 26㎡)',
+          checkinCutoff: '14:00 – 24:00（24小時櫃檯）',
+          parking: '館內地下停車場（住客優惠 ¥1,000/晚）',
+          note: '高松港第一排地標飯店，步行至車站、高松港夜景與商圈極近。',
+          mapQuery: 'JR Hotel Clement Takamatsu'
+        },
+        {
+          day: 'Day 4 (2/07)',
+          city: '愛媛縣松山市',
+          name: '道後溫泉 茶玻瑠 (Chaharu) / 道後館',
+          roomType: '和室溫泉房（含大浴場＆頂樓露天風呂）',
+          checkinCutoff: '15:00 – 21:00（若含懷石晚餐須 18:30 前入住）',
+          parking: '飯店專用停車場（約 ¥800/晚，需預約）',
+          note: '距離道後溫泉本館步行僅 1 分鐘！請特別留意父母濱出發時間。',
+          mapQuery: 'Chaharu Dogo Onsen Matsuyama'
+        },
+        {
+          day: 'Day 5 (2/08)',
+          city: '愛媛縣今治市',
+          name: '今治國際飯店 (Imabari Kokusai Hotel)',
+          roomType: '豪華雙床房 (Deluxe Twin · 28㎡)',
+          checkinCutoff: '15:00 – 23:00',
+          parking: '附設寬敞停車場（住客免費）',
+          note: '館內備有露天天然溫泉「しまなみ温泉 喜助の湯」，隔天直衝島波海道最省時。',
+          mapQuery: 'Imabari Kokusai Hotel'
+        },
+        {
+          day: 'Day 6 (2/09)',
+          city: '廣島縣尾道市',
+          name: 'HOTEL CYCLE (ONOMICHI U2) / 尾道皇家飯店',
+          roomType: '工業風海港雙床房 (25㎡)',
+          checkinCutoff: '15:00 – 22:00（逾 21:00 需提前致電）',
+          parking: '海港合作停車場（約 ¥1,000/晚）',
+          note: '由海運倉庫改建的建築設計名宿，鄰近尾道商店街與拉麵名店。',
+          mapQuery: 'ONOMICHI U2 Hotel Cycle'
+        },
+        {
+          day: 'Day 7 (2/10)',
+          city: '岡山縣倉敷市',
+          name: '倉敷常春藤廣場飯店 (Kurashiki Ivy Square)',
+          roomType: '翻新紅磚典雅雙床房 (Standard Twin · 24㎡)',
+          checkinCutoff: '15:00 – 23:00（附設大浴場開放至 24:00）',
+          parking: '館內超寬敞平面停車場（住客 ¥500/晚）',
+          note: '身處美觀地區正核心！晚上可散步獨享無人的白壁運河點燈夜景。',
+          mapQuery: 'Kurashiki Ivy Square'
+        }
+      ];
+
+      const PACKING_CATEGORIES = [
+        {
+          id: 'docs',
+          title: '🛂 證件與自駕必備文件（出發前 3 天雙重確認）',
+          items: [
+            { id: 'doc-1', text: '中華民國護照（效期須 6 個月以上）' },
+            { id: 'doc-2', text: '台灣汽車駕照「正本」（缺一不可，不可用國際駕照替代）' },
+            { id: 'doc-3', text: '台灣駕照「日文譯本」（監理站申請正本）' },
+            { id: 'doc-4', text: 'Visit Japan Web 入境＆海關 QR Code 截圖' },
+            { id: 'doc-5', text: '海外高回饋信用卡（至少 2 張，供租車押金與 ETC 結算）＋日幣現金' },
+            { id: 'doc-6', text: '台灣虎航機票行程單、租車預約確認單＆海外旅平險保單' }
+          ]
+        },
+        {
+          id: 'clothes',
+          title: '🧥 冬季保暖與穿搭衣物（2 月瀨戶內海 2°C – 12°C）',
+          items: [
+            { id: 'clo-1', text: '防風防水羽絨／機能外套（明石橋、鳴門渦之道、父母濱海風強）' },
+            { id: 'clo-2', text: '發熱衣與中層保暖毛衣／大學 T（室內與車內暖氣強，洋蔥式穿法最佳）' },
+            { id: 'clo-3', text: '保暖毛帽、圍巾與觸控防風手套' },
+            { id: 'clo-4', text: '防滑好走運動鞋（金刀比羅宮 785 階、尾道坡道、姬路城大量步行）' },
+            { id: 'clo-5', text: '厚棉襪多雙（姬路城天守閣與古寺多須脫鞋踩木地板，極冰冷）' },
+            { id: 'clo-6', text: '換洗衣物、睡衣與個人貼身衣物（飯店多附投幣洗烘衣機）' }
+          ]
+        },
+        {
+          id: 'meds',
+          title: '💊 個人藥品與冬季保濕保健',
+          items: [
+            { id: 'med-1', text: '暈船／暈車藥（Day 3 鳴門觀潮船＆山路必備）' },
+            { id: 'med-2', text: '個人常備藥（感冒藥、止痛退燒、腸胃藥、過敏藥、OK 繃）' },
+            { id: 'med-3', text: '高保濕護唇膏、護手霜與臉部乳液（日本冬季空氣乾燥）' },
+            { id: 'med-4', text: '暖暖包（手握式＋貼腳底式，拍父母濱夕陽超好用）' },
+            { id: 'med-5', text: '休足時間／舒緩貼布（爬完金刀比羅宮與尾道必救雙腿）' }
+          ]
+        },
+        {
+          id: 'tech',
+          title: '📱 電子產品與通訊設備',
+          items: [
+            { id: 'tec-1', text: '日本 8 日上網 eSIM / 漫遊方案（建議開通無限流量或每日 2GB+）' },
+            { id: 'tec-2', text: '車用 USB-C / USB-A 點菸器快充頭＆長傳輸線（CarPlay 導航必備）' },
+            { id: 'tec-3', text: '磁吸／夾式手機車架（副駕輔助看 Google Maps 超順手）' },
+            { id: 'tec-4', text: '行動電源（請務必隨身手提登機，不可託運！）' },
+            { id: 'tec-5', text: '相機、備用電池、記憶卡與多孔充電器（日本雙扁插免轉接頭）' }
+          ]
+        },
+        {
+          id: 'drive',
+          title: '🚗 自駕實用小物與貼心神隊友',
+          items: [
+            { id: 'drv-1', text: '偏光太陽眼鏡（2 月冬季低角度陽光反射海面極刺眼，開車必備）' },
+            { id: 'drv-2', text: '日幣零錢收納夾（投幣停車場、神社參拜與公路販賣機好用）' },
+            { id: 'drv-3', text: '輕巧折疊購物袋與行李電子秤（虎航託運限重防超重神器）' },
+            { id: 'drv-4', text: '保溫瓶（車上隨時有熱茶／熱咖啡可喝）與隨身濕紙巾' }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE & SAFE LOCALSTORAGE HELPERS
+      // =========================================================================
+
+      const STORAGE_KEYS = {
+        RATE: 'setouchi_2027_exchange_rate',
+        EXPENSES: 'setouchi_2027_expenses',
+        PACKING: 'setouchi_2027_packing_checked'
+      };
+
+      const DEFAULT_EXPENSES = [
+        { id: 101, name: '岡山機場租車全險＋ETC卡預估(日均攤)', category: '⛽ 交通/過路', day: 'Day 1', amount: 12000 },
+        { id: 102, name: '明石海峽＋大鳴門橋 ETC 過路費預估', category: '⛽ 交通/過路', day: 'Day 2', amount: 4200 },
+        { id: 103, name: '鳴門觀潮船＆渦之道套票 (參考)', category: '🎟️ 門票體驗', day: 'Day 3', amount: 2400 }
+      ];
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Gracefully ignore storage quota / privacy mode errors
+        }
+      }
+
+      const appState = {
+        currentView: 'dashboard',
+        detailMode: true, // Default ON (Blue button)
+        activeFoodCategory: '全部',
+        exchangeRate: parseFloat(safeReadStorage(STORAGE_KEYS.RATE, 0.215)) || 0.215,
+        expenses: safeReadStorage(STORAGE_KEYS.EXPENSES, DEFAULT_EXPENSES),
+        packingChecked: safeReadStorage(STORAGE_KEYS.PACKING, {}),
+        mapInstance: null,
+        mapBounds: null,
+        chartInstance: null
+      };
+
+      // =========================================================================
+      // 3. TOAST NOTIFICATION SYSTEM (NO alert / confirm)
+      // =========================================================================
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const colorClass = type === 'success'
+          ? 'bg-emerald-600 text-white'
+          : type === 'warning'
+            ? 'bg-amber-600 text-white'
+            : 'bg-slate-900 text-white';
+
+        const toast = document.createElement('div');
+        toast.className = `${colorClass} px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2400);
+      }
+
+      // Helper for Google Maps navigation link
+      function buildMapsUrl(query) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+      }
+
+      // =========================================================================
+      // 4. VIEW SWITCHING & NAVIGATION CONTROLLER
+      // =========================================================================
+
+      function switchView(viewName, options = { scrollToTop: true }) {
+        appState.currentView = viewName;
+
+        // Toggle sections
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.add('hidden');
+        });
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.remove('hidden');
+
+        // Update Desktop nav tabs
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const isActive = btn.dataset.view === viewName;
+          btn.className = isActive
+            ? 'nav-tab px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center gap-1.5 bg-white text-blue-600 shadow-sm'
+            : 'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/60';
+        });
+
+        // Update Mobile nav tabs
+        document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+          const isActive = btn.dataset.view === viewName;
+          btn.className = isActive
+            ? 'mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 transition-colors bg-blue-50 text-blue-700'
+            : 'mobile-nav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors text-slate-700 hover:bg-slate-100';
+        });
+
+        // Close mobile menu if open
+        closeMobileMenu();
+
+        // Scroll to top when switching views via Top Nav
+        if (options.scrollToTop) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Fix Leaflet map rendering size when returning to Dashboard
+        if (viewName === 'dashboard' && appState.mapInstance) {
+          setTimeout(() => {
+            appState.mapInstance.invalidateSize();
+          }, 120);
+        }
+      }
+
+      function jumpToDay(dayNum) {
+        if (appState.currentView !== 'itinerary') {
+          switchView('itinerary', { scrollToTop: false });
+        }
+
+        // Wait one frame for layout display, then smooth scroll to target Day section
+        setTimeout(() => {
+          const dayEl = document.getElementById(`day-${dayNum}`);
+          if (dayEl) {
+            dayEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          highlightBottomDayButton(dayNum);
+        }, 60);
+      }
+
+      function highlightBottomDayButton(dayNum) {
+        document.querySelectorAll('.bottom-day-btn').forEach(btn => {
+          const isSelected = Number(btn.dataset.day) === Number(dayNum);
+          btn.className = isSelected
+            ? 'bottom-day-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-sm'
+            : 'bottom-day-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700';
+        });
+      }
+
+      // =========================================================================
+      // 5. DETAIL MODE / COMPACT MODE TOGGLE
+      // =========================================================================
+
+      function updateDetailModeUI() {
+        const toggleBtn = document.getElementById('detail-mode-toggle');
+        const toggleIcon = document.getElementById('detail-toggle-icon');
+        const toggleLabel = document.getElementById('detail-toggle-label');
+        const modeBadge = document.getElementById('itinerary-mode-badge');
+
+        if (appState.detailMode) {
+          toggleBtn.className = 'shrink-0 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1.5 active:scale-95';
+          toggleIcon.textContent = '📖';
+          toggleLabel.textContent = '詳細模式';
+          if (modeBadge) {
+            modeBadge.className = 'px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold';
+            modeBadge.textContent = '📖 目前：詳細模式（已展開路線與攻略）';
+          }
+        } else {
+          toggleBtn.className = 'shrink-0 px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 active:scale-95';
+          toggleIcon.textContent = '⚡';
+          toggleLabel.textContent = '簡潔模式';
+          if (modeBadge) {
+            modeBadge.className = 'px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold';
+            modeBadge.textContent = '⚡ 目前：簡潔模式（僅顯示時間軸重點）';
+          }
+        }
+
+        // Toggle visibility of all detail blocks inside itinerary
+        document.querySelectorAll('.event-detail-block').forEach(block => {
+          block.classList.toggle('hidden', !appState.detailMode);
+        });
+      }
+
+      // =========================================================================
+      // 6. RENDER VIEW 1: DASHBOARD (WEATHER, LEAFLET MAP, CHART.JS, HIGHLIGHTS)
+      // =========================================================================
+
+      function renderWeather() {
+        const container = document.getElementById('weather-grid');
+        if (!container) return;
+
+        container.innerHTML = WEATHER_DATA.map((w, idx) => `
+          <button onclick="window.__jumpToDay(${idx + 1})" class="shrink-0 w-[124px] lg:w-auto text-left rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 p-3.5 transition-all group">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-blue-600">${w.day}</span>
+              <span class="text-[10px] font-medium text-slate-400">${w.date}</span>
+            </div>
+            <div class="text-2xl my-2 group-hover:scale-110 transition-transform">${w.icon}</div>
+            <p class="text-xs font-bold text-slate-800 truncate">${w.city}</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-0.5">${w.high}° <span class="text-xs font-medium text-slate-400">/ ${w.low}°C</span></p>
+            <p class="text-[10px] text-slate-500 mt-1 truncate">${w.tip}</p>
+          </button>
+        `).join('');
+      }
+
+      function initLeafletMap() {
+        try {
+          if (typeof L === 'undefined') return;
+          const mapEl = document.getElementById('trip-map');
+          if (!mapEl) return;
+
+          const map = L.map('trip-map', {
+            scrollWheelZoom: false
+          }).setView([34.32, 133.90], 8);
+
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 18
+          }).addTo(map);
+
+          // Draw clockwise grand loop route polyline
+          const polyline = L.polyline(ROUTE_POLYLINE_COORDS, {
+            color: '#2563eb',
+            weight: 4,
+            opacity: 0.85,
+            dashArray: '8, 6',
+            lineJoin: 'round'
+          }).addTo(map);
+
+          // Add daily hub markers with "查看詳情" popup button
+          ITINERARY_DAYS.forEach(day => {
+            const isLast = day.dayNum === 8;
+            const icon = L.divIcon({
+              className: '',
+              html: `<div class="custom-map-pin ${isLast ? 'is-end' : ''}">D${day.dayNum}</div>`,
+              iconSize: [32, 32],
+              iconAnchor: [16, 16],
+              popupAnchor: [0, -16]
+            });
+
+            const popupHtml = `
+              <div style="min-width: 210px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                  <span style="font-size:11px; font-weight:800; color:#2563eb; background:#eff6ff; padding:2px 8px; border-radius:999px;">Day ${day.dayNum} · ${day.date.split(' ')[0]}</span>
+                  <span style="font-size:11px; color:#64748b; font-weight:600;">約 ${day.distanceKm} km</span>
+                </div>
+                <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:4px;">${day.mapLabel}</div>
+                <p style="font-size:12px; color:#475569; line-height:1.45; margin:0 0 10px 0;">${day.summary}</p>
+                <button onclick="window.__jumpToDay(${day.dayNum})" style="width:100%; background:#2563eb; color:#ffffff; border:none; border-radius:10px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+                  📍 查看 Day ${day.dayNum} 詳情 →
+                </button>
+              </div>
+            `;
+
+            L.marker(day.mapCoords, { icon })
+              .addTo(map)
+              .bindPopup(popupHtml);
+          });
+
+          const bounds = polyline.getBounds().pad(0.12);
+          map.fitBounds(bounds);
+
+          appState.mapInstance = map;
+          appState.mapBounds = bounds;
+        } catch (err) {
+          console.error('Leaflet map initialization failed:', err);
+        }
+      }
+
+      function initIntensityChart() {
+        try {
+          if (typeof Chart === 'undefined') return;
+          const ctx = document.getElementById('intensity-chart');
+          if (!ctx) return;
+
+          const labels = ITINERARY_DAYS.map(d => `Day ${d.dayNum}`);
+          const driveData = ITINERARY_DAYS.map(d => d.driveHours);
+          const playData = ITINERARY_DAYS.map(d => d.playHours);
+
+          appState.chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: '🚗 預估車程 (小時)',
+                  data: driveData,
+                  backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                  hoverBackgroundColor: 'rgba(29, 78, 216, 1)',
+                  borderRadius: 8,
+                  maxBarThickness: 28
+                },
+                {
+                  label: '📸 深度遊玩時間 (小時)',
+                  data: playData,
+                  backgroundColor: 'rgba(14, 165, 233, 0.45)',
+                  hoverBackgroundColor: 'rgba(14, 165, 233, 0.75)',
+                  borderColor: 'rgba(2, 132, 199, 0.8)',
+                  borderWidth: 1.5,
+                  borderRadius: 8,
+                  maxBarThickness: 28
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: {
+                mode: 'index',
+                intersect: false
+              },
+              plugins: {
+                legend: {
+                  position: 'top',
+                  labels: {
+                    usePointStyle: true,
+                    boxWidth: 10,
+                    font: { family: "'Inter', 'Noto Sans TC', sans-serif", size: 12, weight: '600' }
+                  }
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                  padding: 12,
+                  cornerRadius: 12,
+                  callbacks: {
+                    afterBody: function (items) {
+                      const idx = items[0].dataIndex;
+                      const day = ITINERARY_DAYS[idx];
+                      return `\n🛣️ 當日預估總里程：約 ${day.distanceKm} 公里\n📍 路線：${day.routeBadge}`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  title: {
+                    display: true,
+                    text: '小時 (Hours)',
+                    font: { size: 11, weight: '600' }
+                  },
+                  grid: {
+                    color: 'rgba(226, 232, 240, 0.7)'
+                  }
+                },
+                x: {
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        } catch (err) {
+          console.error('Chart.js initialization failed:', err);
+        }
+      }
+
+      function renderDashboardHighlights() {
+        const container = document.getElementById('dashboard-highlights-list');
+        if (!container) return;
+
+        container.innerHTML = ITINERARY_DAYS.map(day => `
+          <button onclick="window.__jumpToDay(${day.dayNum})" class="w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition-all group flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex flex-col items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <span>D${day.dayNum}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-blue-700 truncate">${day.routeBadge}</p>
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0">${day.distanceKm} km</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 mt-0.5 line-clamp-1">${day.title}</p>
+              <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${day.summary}</p>
+            </div>
+            <span class="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all self-center text-sm font-bold">→</span>
+          </button>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 7. RENDER VIEW 2: DAILY ITINERARY (ALL 8 DAYS VERTICAL TIMELINE)
+      // =========================================================================
+
+      function renderItinerary() {
+        const container = document.getElementById('itinerary-container');
+        if (!container) return;
+
+        container.innerHTML = ITINERARY_DAYS.map(day => {
+          const eventsHtml = day.events.map((ev, index) => {
+            const isLastEvent = index === day.events.length - 1;
+            const isAccommodation = ev.title.startsWith('抵達住宿');
+
+            return `
+              <div class="relative pl-8 sm:pl-10 ${isLastEvent ? '' : 'pb-7'}">
+                <!-- Vertical connecting timeline line -->
+                ${isLastEvent ? '' : '<div class="absolute left-[13px] sm:left-[15px] top-8 bottom-0 w-0.5 bg-slate-200"></div>'}
+
+                <!-- Timeline Node Dot -->
+                <div class="absolute left-0 top-1 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${isAccommodation ? 'bg-emerald-600 text-white ring-4 ring-emerald-100' : 'bg-white border-2 border-blue-500 text-blue-600 ring-4 ring-slate-50'} flex items-center justify-center text-sm shadow-sm z-10">
+                  ${ev.emoji}
+                </div>
+
+                <!-- Event Card -->
+                <article class="rounded-2xl ${isAccommodation ? 'bg-emerald-50/50 border-emerald-200/90' : 'bg-white border-slate-200/90'} border p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow">
+                  <!-- Card Header Row -->
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg ${isAccommodation ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'} text-xs font-extrabold tracking-wide">
+                          ${ev.time}
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">
+                          <span>📍</span><span>${ev.location}</span>
+                        </span>
+                      </div>
+                      <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug pt-0.5">
+                        ${ev.emoji} ${ev.title}
+                      </h4>
+                    </div>
+
+                    <!-- Google Maps Navigation Button -->
+                    <a href="${buildMapsUrl(ev.mapQuery)}" target="_blank" rel="noopener noreferrer" class="self-start shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-bold transition-colors">
+                      <span>📍</span><span>導航</span>
+                    </a>
+                  </div>
+
+                  <!-- Time Control Strip -->
+                  <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+                      <span>⏳</span><span>預計停留：${ev.stayDuration}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                      <span>🚀</span><span>建議出發：${ev.departTime}</span>
+                    </span>
+                  </div>
+
+                  <!-- Detail Mode Block (Default Expanded, Blue Route + Yellow Tips/Food) -->
+                  <div class="event-detail-block mt-3.5 space-y-2.5 ${appState.detailMode ? '' : 'hidden'}">
+                    <!-- Detailed Route Box (Blue Background) -->
+                    <div class="rounded-xl bg-blue-50/90 border border-blue-200/80 p-3.5 text-xs sm:text-sm text-blue-950 leading-relaxed">
+                      <p class="font-extrabold text-blue-800 mb-1 flex items-center gap-1.5">
+                        <span>🗺️</span><span>詳細路線與交通攻略</span>
+                      </p>
+                      <p>${ev.routeDetail}</p>
+                    </div>
+
+                    <!-- Tips & Food Box (Yellow/Amber Background) -->
+                    <div class="rounded-xl bg-amber-50/90 border border-amber-200/80 p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed">
+                      <p class="font-extrabold text-amber-800 mb-1 flex items-center gap-1.5">
+                        <span>💡</span><span>Tips &amp; Food（注意事項 / 必吃推薦）</span>
+                      </p>
+                      <p>${ev.tipsFood}</p>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div id="day-${day.dayNum}" class="day-anchor">
+              <!-- Day Banner Header -->
+              <div class="rounded-3xl bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white p-5 sm:p-6 shadow-md mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span class="px-3 py-1 rounded-full bg-white text-blue-700 text-xs font-extrabold">DAY ${day.dayNum}</span>
+                      <span class="text-xs sm:text-sm font-semibold text-sky-100">${day.date}</span>
+                    </div>
+                    <h3 class="text-lg sm:text-2xl font-extrabold tracking-tight">${day.title}</h3>
+                    <p class="text-xs sm:text-sm text-sky-100/95 mt-1 font-medium">🧭 ${day.routeBadge}</p>
+                  </div>
+                  <div class="flex flex-wrap gap-2 shrink-0">
+                    <span class="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-bold">
+                      🚗 車程約 ${day.driveHours} hr
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-bold">
+                      🛣️ 約 ${day.distanceKm} km
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Events Timeline List -->
+              <div class="px-1 sm:px-2">
+                ${eventsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 8. RENDER VIEW 3: FOOD MAP
+      // =========================================================================
+
+      const FOOD_CATEGORIES = ['全部', '海鮮', '早午餐', '中式/亞洲', '在地名物', '小吃甜點'];
+
+      function renderFoodFilterBar() {
+        const bar = document.getElementById('food-filter-bar');
+        if (!bar) return;
+
+        bar.innerHTML = FOOD_CATEGORIES.map(cat => {
+          const isActive = appState.activeFoodCategory === cat;
+          return `
+            <button data-food-cat="${cat}" class="food-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              isActive
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }">
+              ${cat}
+            </button>
+          `;
+        }).join('');
+
+        bar.querySelectorAll('.food-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.activeFoodCategory = btn.dataset.foodCat;
+            renderFoodFilterBar();
+            renderFoodGrid();
+          });
+        });
+      }
+
+      function renderFoodGrid() {
+        const grid = document.getElementById('food-grid');
+        const countEl = document.getElementById('food-count');
+        if (!grid) return;
+
+        const filtered = appState.activeFoodCategory === '全部'
+          ? FOOD_SPOTS
+          : FOOD_SPOTS.filter(item => item.category === appState.activeFoodCategory);
+
+        if (countEl) countEl.textContent = filtered.length;
+
+        const badgeColorMap = {
+          '海鮮': 'bg-sky-100 text-sky-800',
+          '早午餐': 'bg-amber-100 text-amber-800',
+          '中式/亞洲': 'bg-rose-100 text-rose-800',
+          '在地名物': 'bg-indigo-100 text-indigo-800',
+          '小吃甜點': 'bg-pink-100 text-pink-800'
+        };
+
+        grid.innerHTML = filtered.map(spot => `
+          <article class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColorMap[spot.category] || 'bg-slate-100 text-slate-700'}">
+                  ${spot.category}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">
+                  ${spot.day}
+                </span>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${spot.name}</h3>
+              <p class="text-xs font-semibold text-slate-500 mt-1 flex items-center gap-1">
+                <span>📍</span><span>${spot.location}</span>
+              </p>
+
+              <div class="mt-3 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/60">
+                <p class="text-[11px] font-bold text-amber-800">⭐ 必點推薦</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-0.5">${spot.mustOrder}</p>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-3">
+                ${spot.review}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-4 pt-3.5 border-t border-slate-100">
+              <span class="text-xs font-bold text-slate-500">預算：${spot.price}</span>
+              <a href="${buildMapsUrl(spot.mapQuery)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors">
+                <span>📍</span><span>Google Maps 導航</span>
+              </a>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 9. RENDER & LOGIC FOR VIEW 4: TOOLS (CURRENCY CONVERTER & EXPENSE TRACKER)
+      // =========================================================================
+
+      function initTools() {
+        const rateInput = document.getElementById('exchange-rate-input');
+        const jpyInput = document.getElementById('jpy-input');
+        const twdInput = document.getElementById('twd-input');
+        const resetRateBtn = document.getElementById('reset-rate-btn');
+        const expenseForm = document.getElementById('expense-form');
+        const clearTrigger = document.getElementById('clear-expenses-trigger');
+        const confirmBox = document.getElementById('clear-confirm-box');
+        const confirmYes = document.getElementById('confirm-clear-yes');
+        const confirmNo = document.getElementById('confirm-clear-no');
+
+        // Initialize values
+        rateInput.value = appState.exchangeRate;
+        syncFromJpy();
+        renderExpenses();
+
+        function syncFromJpy() {
+          const jpyVal = parseFloat(jpyInput.value);
+          if (isNaN(jpyVal) || jpyInput.value === '') {
+            twdInput.value = '';
+          } else {
+            twdInput.value = Math.round(jpyVal * appState.exchangeRate);
+          }
+        }
+
+        function syncFromTwd() {
+          const twdVal = parseFloat(twdInput.value);
+          if (isNaN(twdVal) || twdInput.value === '' || appState.exchangeRate <= 0) {
+            jpyInput.value = '';
+          } else {
+            jpyInput.value = Math.round(twdVal / appState.exchangeRate);
+          }
+        }
+
+        rateInput.addEventListener('input', () => {
+          const parsed = parseFloat(rateInput.value);
+          if (!isNaN(parsed) && parsed > 0) {
+            appState.exchangeRate = parsed;
+            safeWriteStorage(STORAGE_KEYS.RATE, parsed);
+            syncFromJpy();
+            renderExpenses();
+          }
+        });
+
+        resetRateBtn.addEventListener('click', () => {
+          appState.exchangeRate = 0.215;
+          rateInput.value = '0.215';
+          safeWriteStorage(STORAGE_KEYS.RATE, 0.215);
+          syncFromJpy();
+          renderExpenses();
+          showToast('匯率已重設為 0.215', 'info');
+        });
+
+        jpyInput.addEventListener('input', syncFromJpy);
+        twdInput.addEventListener('input', syncFromTwd);
+
+        document.querySelectorAll('.quick-jpy-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            jpyInput.value = btn.dataset.jpy;
+            syncFromJpy();
+          });
+        });
+
+        // Add Expense Handler
+        expenseForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const nameEl = document.getElementById('exp-name');
+          const catEl = document.getElementById('exp-category');
+          const dayEl = document.getElementById('exp-day');
+          const amtEl = document.getElementById('exp-amount');
+
+          const amount = parseInt(amtEl.value, 10);
+          if (!nameEl.value.trim() || isNaN(amount) || amount <= 0) {
+            showToast('請輸入正確的消費項目與金額', 'warning');
+            return;
+          }
+
+          appState.expenses.unshift({
+            id: Date.now(),
+            name: nameEl.value.trim(),
+            category: catEl.value,
+            day: dayEl.value,
+            amount
+          });
+
+          safeWriteStorage(STORAGE_KEYS.EXPENSES, appState.expenses);
+          renderExpenses();
+          nameEl.value = '';
+          amtEl.value = '';
+          showToast('已新增一筆記帳紀錄！', 'success');
+        });
+
+        // Safe inline clear confirmation
+        clearTrigger.addEventListener('click', () => {
+          if (appState.expenses.length === 0) {
+            showToast('目前記帳本已經是空的囉！', 'info');
+            return;
+          }
+          confirmBox.classList.remove('hidden');
+        });
+
+        confirmNo.addEventListener('click', () => {
+          confirmBox.classList.add('hidden');
+        });
+
+        confirmYes.addEventListener('click', () => {
+          appState.expenses = [];
+          safeWriteStorage(STORAGE_KEYS.EXPENSES, []);
+          confirmBox.classList.add('hidden');
+          renderExpenses();
+          showToast('已清空所有記帳紀錄', 'info');
+        });
+      }
+
+      function renderExpenses() {
+        const listEl = document.getElementById('expense-list');
+        const totalJpyEl = document.getElementById('total-jpy-display');
+        const totalTwdEl = document.getElementById('total-twd-display');
+        const rateBadge = document.getElementById('rate-badge-display');
+        if (!listEl) return;
+
+        const totalJpy = appState.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const totalTwd = Math.round(totalJpy * appState.exchangeRate);
+
+        totalJpyEl.textContent = `¥${totalJpy.toLocaleString()}`;
+        totalTwdEl.textContent = `NT$ ${totalTwd.toLocaleString()}`;
+        rateBadge.textContent = appState.exchangeRate;
+
+        if (appState.expenses.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-8 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-sm">
+              📝 目前尚無消費紀錄，上方表單輸入後即可同步換算台幣！
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = appState.expenses.map(item => {
+          const itemTwd = Math.round(item.amount * appState.exchangeRate);
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-200 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-extrabold">${item.day}</span>
+                  <span class="text-[11px] font-semibold text-slate-500">${item.category}</span>
+                </div>
+                <p class="text-sm font-bold text-slate-900 truncate mt-0.5">${escapeHtml(item.name)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-slate-900">¥${Number(item.amount).toLocaleString()}</p>
+                <p class="text-[11px] font-bold text-blue-600">≈ NT$ ${itemTwd.toLocaleString()}</p>
+              </div>
+              <button onclick="window.__deleteExpense(${item.id})" aria-label="刪除此筆消費" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                ✕
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // =========================================================================
+      // 10. RENDER VIEW 5: ACCOMMODATIONS & SMART PACKING ACCORDION
+      // =========================================================================
+
+      function renderAccommodations() {
+        const grid = document.getElementById('accommodations-grid');
+        if (!grid) return;
+
+        grid.innerHTML = ACCOMMODATIONS.map(acc => `
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between gap-3 hover:border-blue-300 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold">${acc.day}</span>
+                <span class="text-xs font-bold text-slate-500">📍 ${acc.city}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${acc.name}</h3>
+              <ul class="mt-2.5 space-y-1 text-xs text-slate-600">
+                <li><strong>🛏️ 建議房型：</strong>${acc.roomType}</li>
+                <li><strong>⏰ Check-in 限制：</strong><span class="text-rose-700 font-semibold">${acc.checkinCutoff}</span></li>
+                <li><strong>🅿️ 停車資訊：</strong>${acc.parking}</li>
+                <li class="text-slate-500 pt-1">💡 ${acc.note}</li>
+              </ul>
+            </div>
+            <a href="${buildMapsUrl(acc.mapQuery)}" target="_blank" rel="noopener noreferrer" class="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-bold transition-colors">
+              <span>📍</span><span>Google Maps 位置</span>
+            </a>
+          </div>
+        `).join('');
+      }
+
+      function renderPackingAccordion() {
+        const container = document.getElementById('packing-accordion');
+        if (!container) return;
+
+        container.innerHTML = PACKING_CATEGORIES.map((cat, idx) => {
+          const isOpenByDefault = idx === 0;
+          const itemsHtml = cat.items.map(item => {
+            const checked = Boolean(appState.packingChecked[item.id]);
+            return `
+              <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors">
+                <input type="checkbox" data-pack-id="${item.id}" ${checked ? 'checked' : ''} class="pack-checkbox mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+                <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'} transition-colors">
+                  ${item.text}
+                </span>
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+              <button type="button" data-acc-target="acc-panel-${cat.id}" class="accordion-trigger w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between gap-2 text-left transition-colors">
+                <span class="text-sm font-extrabold text-slate-800">${cat.title}</span>
+                <svg class="accordion-arrow w-5 h-5 text-slate-500 transition-transform duration-200 ${isOpenByDefault ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="acc-panel-${cat.id}" class="${isOpenByDefault ? '' : 'hidden'} px-3 py-2.5 divide-y divide-slate-100">
+                ${itemsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind Accordion toggles
+        container.querySelectorAll('.accordion-trigger').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const panel = document.getElementById(btn.dataset.accTarget);
+            const arrow = btn.querySelector('.accordion-arrow');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            if (arrow) arrow.classList.toggle('rotate-180', willOpen);
+          });
+        });
+
+        // Bind Checkboxes
+        container.querySelectorAll('.pack-checkbox').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = cb.dataset.packId;
+            appState.packingChecked[id] = cb.checked;
+            safeWriteStorage(STORAGE_KEYS.PACKING, appState.packingChecked);
+
+            const labelText = cb.nextElementSibling;
+            if (labelText) {
+              labelText.className = cb.checked
+                ? 'text-xs sm:text-sm line-through text-slate-400 transition-colors'
+                : 'text-xs sm:text-sm text-slate-700 font-medium transition-colors';
+            }
+            updatePackingProgress();
+          });
+        });
+
+        updatePackingProgress();
+      }
+
+      function updatePackingProgress() {
+        const allIds = PACKING_CATEGORIES.flatMap(c => c.items.map(i => i.id));
+        const checkedCount = allIds.filter(id => Boolean(appState.packingChecked[id])).length;
+        const pct = allIds.length ? Math.round((checkedCount / allIds.length) * 100) : 0;
+
+        const textEl = document.getElementById('packing-progress-text');
+        const barEl = document.getElementById('packing-progress-bar');
+        if (textEl) textEl.textContent = `${pct}% (${checkedCount}/${allIds.length})`;
+        if (barEl) barEl.style.width = `${pct}%`;
+      }
+
+      // =========================================================================
+      // 11. BOTTOM CONTROL PANEL, MOBILE MENU & BACK-TO-TOP SETUP
+      // =========================================================================
+
+      function renderBottomDayBar() {
+        const bar = document.getElementById('bottom-day-bar');
+        if (!bar) return;
+
+        bar.innerHTML = ITINERARY_DAYS.map(day => `
+          <button data-day="${day.dayNum}" class="bottom-day-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700">
+            Day ${day.dayNum}
+          </button>
+        `).join('');
+
+        bar.querySelectorAll('.bottom-day-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            jumpToDay(Number(btn.dataset.day));
+          });
+        });
+      }
+
+      function closeMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        const ham = document.getElementById('hamburger-icon');
+        const closeIcon = document.getElementById('close-icon');
+        const btn = document.getElementById('mobile-menu-btn');
+        if (menu) menu.classList.add('hidden');
+        if (ham) ham.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+
+      function initGlobalInteractions() {
+        // Expose safe helpers for Leaflet popup & expense buttons
+        window.__jumpToDay = jumpToDay;
+        window.__deleteExpense = function (id) {
+          appState.expenses = appState.expenses.filter(item => item.id !== id);
+          safeWriteStorage(STORAGE_KEYS.EXPENSES, appState.expenses);
+          renderExpenses();
+          showToast('已刪除該筆消費', 'info');
+        };
+
+        // Top nav tabs (Desktop + Mobile)
+        document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchView(btn.dataset.view, { scrollToTop: true });
+          });
+        });
+
+        // Brand logo returns to Dashboard
+        const brandBtn = document.getElementById('brand-home-btn');
+        if (brandBtn) {
+          brandBtn.addEventListener('click', () => switchView('dashboard', { scrollToTop: true }));
+        }
+
+        // Mobile hamburger toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const hamIcon = document.getElementById('hamburger-icon');
+        const closeIcon = document.getElementById('close-icon');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            hamIcon.classList.toggle('hidden', isHidden);
+            closeIcon.classList.toggle('hidden', !isHidden);
+            mobileBtn.setAttribute('aria-expanded', String(isHidden));
+          });
+        }
+
+        // Detail / Compact Mode Toggle Button
+        const detailToggleBtn = document.getElementById('detail-mode-toggle');
+        if (detailToggleBtn) {
+          detailToggleBtn.addEventListener('click', () => {
+            appState.detailMode = !appState.detailMode;
+            updateDetailModeUI();
+            showToast(appState.detailMode ? '📖 已開啟詳細模式（顯示路線與攻略）' : '⚡ 已切換至簡潔模式', 'info');
+          });
+        }
+
+        // Reset Leaflet Map View
+        const resetMapBtn = document.getElementById('reset-map-btn');
+        if (resetMapBtn) {
+          resetMapBtn.addEventListener('click', () => {
+            if (appState.mapInstance && appState.mapBounds) {
+              appState.mapInstance.fitBounds(appState.mapBounds, { animate: true });
+            }
+          });
+        }
+
+        // Back-to-Top Floating Glass Button (> 300px threshold)
+        const backToTopBtn = document.getElementById('back-to-top-btn');
+        if (backToTopBtn) {
+          window.addEventListener('scroll', () => {
+            const shouldShow = window.scrollY > 300;
+            backToTopBtn.classList.toggle('opacity-0', !shouldShow);
+            backToTopBtn.classList.toggle('pointer-events-none', !shouldShow);
+            backToTopBtn.classList.toggle('translate-y-4', !shouldShow);
+          }, { passive: true });
+
+          backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+      }
+
+      // =========================================================================
+      // 12. BOOTSTRAP APPLICATION ON DOM READY
+      // =========================================================================
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderWeather();
+        renderDashboardHighlights();
+        renderItinerary();
+        renderFoodFilterBar();
+        renderFoodGrid();
+        renderAccommodations();
+        renderPackingAccordion();
+        renderBottomDayBar();
+        initTools();
+        initGlobalInteractions();
+        updateDetailModeUI();
+        switchView('dashboard', { scrollToTop: false });
+
+        // Initialize visual libraries after layout is ready
+        initLeafletMap();
+        initIntensityChart();
+      });
+    })();
+  </script>
+</body>
+</html>
