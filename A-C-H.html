@@ -19,8 +19,20 @@
             font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
-            word-break: keep-all;
-            overflow-wrap: break-word;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            overflow-x: clip;
+        }
+
+        /* 防止手機版提醒事項與長字串（條碼、網址、信箱）超出格子邊界 */
+        .detail-block,
+        .detail-block > div,
+        .detail-block span,
+        .detail-block a,
+        code {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         /* Glassmorphism */
@@ -215,8 +227,9 @@
 
             <!-- Weather Forecast (Horizontal Scroll) -->
             <div>
-                <div class="flex items-center justify-between mb-2.5">
-                    <h2 class="text-base md:text-lg font-bold text-slate-800 whitespace-nowrap">⛅ 每日氣象預測 <span class="text-xs font-normal text-slate-400 ml-1">(冬季均溫 ‧ 點擊跳轉)</span></h2>
+                <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+                    <h2 class="text-base md:text-lg font-bold text-slate-800 whitespace-nowrap">⛅ 最新每日氣象預報</h2>
+                    <span class="text-[11px] font-medium text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full whitespace-nowrap">2026/12/20 更新 ‧ 點擊跳轉</span>
                 </div>
                 <div class="flex overflow-x-auto space-x-2.5 pb-1 no-scrollbar" id="weather-container">
                     <!-- Weather cards injected by JS -->
@@ -355,9 +368,9 @@
             <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm">
                 <div class="flex items-start gap-2.5">
                     <span class="text-xl flex-shrink-0">🛡️</span>
-                    <div>
+                    <div class="min-w-0 flex-1">
                         <h3 class="text-sm font-bold text-amber-900">防詐提醒 (Marrol's Boutique Hotel 預訂)</h3>
-                        <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                        <p class="text-xs text-amber-800 mt-1 leading-relaxed break-words">
                             您先前於 WhatsApp 收到來自「Shourabh Enterprise」要求點擊 <code>booking-authorize893921.com</code> 驗證訂單的訊息為<strong>典型釣魚詐騙</strong>！您的官網訂單（確認號：<strong>RES101735726R2526</strong>，€184.50）已 100% 預付確認成功，<strong>請勿點擊不明連結</strong>。
                         </p>
                     </div>
@@ -474,12 +487,12 @@
             <div class="bg-white rounded-2xl shadow-sm border border-indigo-200/80 overflow-hidden">
                 <div class="bg-indigo-50 px-4 sm:px-6 py-3.5 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-base md:text-lg font-bold text-indigo-950">🅿️ 自駕必存：難停車景點「推薦停車場」總整理</h2>
-                        <p class="text-xs text-indigo-700 mt-0.5">避開老城禁行區與藍線違停罰單 ‧ 點擊名稱或按鈕直接開啟 Google Maps 導航</p>
+                        <h2 class="text-base md:text-lg font-bold text-indigo-950">🅿️ 自駕必存：推薦停車場超連結總整理</h2>
+                        <p class="text-xs text-indigo-700 mt-0.5">點擊停車場名稱直接開啟 Google Maps 導航</p>
                     </div>
                     <span class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">一鍵導航 🅿️</span>
                 </div>
-                <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3" id="parking-guide-list">
+                <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-2.5" id="parking-guide-list">
                     <!-- Injected by JS from itineraryData -->
                 </div>
             </div>
@@ -721,7 +734,7 @@
         // Itinerary Data
         const itineraryData = [
             {
-                day: 1, date: '12/24', weekday: '週四', title: '維也納機場取車 ➜ 潘多夫補給 ➜ 格傑爾 ➜ 布達佩斯 (平安夜)', weather: { emoji: '🌥️', temp: '2°C' },
+                day: 1, date: '12/24', weekday: '週四', title: '維也納機場取車 ➜ 潘多夫補給 ➜ 格傑爾 ➜ 布達佩斯 (平安夜)', weather: { emoji: '🌦️', temp: '3°~8°C', city: '布達佩斯', desc: '短暫小雨 10%' },
                 drive: 3.0, play: 4.5, coords: [47.4984, 19.0408], stay: 'Hotel Clark Budapest',
                 events: [
                     { time: '06:45', title: '抵達維也納國際機場 (VIE)', icon: '🛬', tag: 'BR65', stayTime: '1h15m', depTime: '08:00', detail: '長榮 BR65 直飛抵達。完成入境護照查驗與提領行李。', tips: '可先在機場買杯咖啡與簡單早餐補充體力。', gmap: createGMapUrl('Vienna International Airport') },
@@ -739,7 +752,7 @@
                 ]
             },
             {
-                day: 2, date: '12/25', weekday: '週五', title: '布達佩斯 (聖誕節雙岸漫步、聖誕市集與塞切尼溫泉)', weather: { emoji: '❄️', temp: '-1°C' },
+                day: 2, date: '12/25', weekday: '週五', title: '布達佩斯 (聖誕節雙岸漫步、聖誕市集與塞切尼溫泉)', weather: { emoji: '☁️', temp: '2°~7°C', city: '布達佩斯', desc: '多雲陰天 15%' },
                 drive: 0, play: 7.5, coords: [47.5186, 19.0823], stay: 'Hotel Clark Budapest',
                 events: [
                     { time: '09:15', title: '漫步塞切尼鏈橋與多瑙河畔之鞋', icon: '🌉', tag: '河畔漫步', stayTime: '35m', depTime: '09:50', detail: '從克拉克飯店走出大門漫步過塞切尼鏈橋，於佩斯河岸駐足欣賞歷史紀念雕塑「多瑙河畔之鞋」。', tips: '聖誕節清晨街道寧靜優雅，光線極美。', gmap: createGMapUrl('Shoes on the Danube Bank') },
@@ -755,7 +768,7 @@
                 ]
             },
             {
-                day: 3, date: '12/26', weekday: '週六', title: '布達佩斯 ➜ 聖安德烈 ➜ 埃斯泰爾戈姆 ➜ 斯洛伐克 (布拉提斯拉瓦)', weather: { emoji: '⛅', temp: '1°C' },
+                day: 3, date: '12/26', weekday: '週六', title: '布達佩斯 ➜ 聖安德烈 ➜ 埃斯泰爾戈姆 ➜ 斯洛伐克 (布拉提斯拉瓦)', weather: { emoji: '⛅', temp: '2°~8°C', city: '斯洛伐克', desc: '晴時多雲 15%' },
                 drive: 3.2, play: 6.0, coords: [48.1419, 17.1128], stay: 'Marrol\'s Boutique Hotel',
                 events: [
                     { time: '08:45', title: '退房啟程前往聖安德烈', icon: '🚗', tag: '車程 35m', stayTime: '35m', depTime: '09:20', detail: '辦理 Hotel Clark 退房，沿多瑙河岸往北開往藝術小鎮聖安德烈 (25km)。', tips: '' },
@@ -772,7 +785,7 @@
                 ]
             },
             {
-                day: 4, date: '12/27', weekday: '週日', title: '斯洛伐克 ➜ 布爾諾 ➜ D1補給站 ➜ 布拉格 (火藥塔 & 老城廣場)', weather: { emoji: '☀️', temp: '0°C' },
+                day: 4, date: '12/27', weekday: '週日', title: '斯洛伐克 ➜ 布爾諾 ➜ D1補給站 ➜ 布拉格 (火藥塔 & 老城廣場)', weather: { emoji: '☁️', temp: '3°~7°C', city: '布拉格', desc: '多雲陰天 20%' },
                 drive: 4.0, play: 6.0, coords: [50.0853, 14.4301], stay: 'The Julius Prague',
                 events: [
                     { time: '08:30', title: '享用 Marrol\'s 早餐並啟程赴捷克', icon: '🚗', tag: '車程 1.5h', stayTime: '1.5h', depTime: '10:00', detail: '享用飯店免費早餐後退房，沿 D2 高速公路跨越邊境進入捷克摩拉維亞地區 (135km)。', tips: '重要：入境捷克前，請用手機於官網 (edalnice.cz) 購買捷克 10天期電子通行證 (e-Vignette)。' },
@@ -789,7 +802,7 @@
                 ]
             },
             {
-                day: 5, date: '12/28', weekday: '週一', title: '布拉格 (查理大橋、城堡區與河岸經典地標漫步)', weather: { emoji: '☁️', temp: '-2°C' },
+                day: 5, date: '12/28', weekday: '週一', title: '布拉格 (查理大橋、城堡區與河岸經典地標漫步)', weather: { emoji: '☁️', temp: '3°~6°C', city: '布拉格', desc: '多雲陰天 20%' },
                 drive: 0, play: 8.5, coords: [50.0909, 14.4005], stay: 'The Julius Prague',
                 events: [
                     { time: '07:45', title: '清晨查理大橋 (Charles Bridge) 漫步', icon: '🌉', tag: '晨光絕景', stayTime: '1h', depTime: '08:45', detail: '趁著清晨團客尚未湧入，從容漫步於擁有 600 年歷史的查理大橋，觸摸聖約翰內波穆克浮雕祈求好運，欣賞晨霧中的城堡倒影。', tips: '清晨氣溫較低，請穿戴保暖毛帽與手套。', gmap: createGMapUrl('Charles Bridge Prague') },
@@ -806,7 +819,7 @@
                 ]
             },
             {
-                day: 6, date: '12/29', weekday: '週二', title: '布拉格 ➜ 卡羅維瓦利 (買溫泉杯) ➜ 皮爾森補給 ➜ 胡波卡城堡 ➜ CK小鎮', weather: { emoji: '🌨️', temp: '-3°C' },
+                day: 6, date: '12/29', weekday: '週二', title: '布拉格 ➜ 卡羅維瓦利 (買溫泉杯) ➜ 皮爾森補給 ➜ 胡波卡城堡 ➜ CK小鎮', weather: { emoji: '🌥️', temp: '2°~5°C', city: 'CK小鎮', desc: '多雲微涼 15%' },
                 drive: 5.2, play: 5.5, coords: [48.8139, 14.3168], stay: 'Pension MONO',
                 events: [
                     { time: '08:00', title: '退房出發前往卡羅維瓦利', icon: '🚗', tag: '車程 1h45m', stayTime: '1h45m', depTime: '09:45', detail: '從 The Julius Prague 退房出發，沿 D6 公路往西展開波西米亞溫泉與古堡之旅 (130km)！', tips: '可在飯店附近買好咖啡與可頌在車上享用。' },
@@ -822,7 +835,7 @@
                 ]
             },
             {
-                day: 7, date: '12/30', weekday: '週三', title: '庫倫洛夫 ➜ 特勞恩湖 ➜ 蒙德湖 ➜ 貝希特斯加登鹽礦 (13:10已購票) ➜ 薩爾斯堡', weather: { emoji: '⛅', temp: '0°C' },
+                day: 7, date: '12/30', weekday: '週三', title: '庫倫洛夫 ➜ 特勞恩湖 ➜ 蒙德湖 ➜ 貝希特斯加登鹽礦 (13:10已購票) ➜ 薩爾斯堡', weather: { emoji: '🌦️', temp: '1°~5°C', city: '薩爾斯堡', desc: '多雲偶雨 20%' },
                 drive: 4.2, play: 6.0, coords: [47.8062, 13.0419], stay: 'Sheraton Grand Salzburg',
                 events: [
                     { time: '07:15', title: 'CK 小鎮無人清晨漫步與退房', icon: '🚶', tag: '晨光秘境', stayTime: '45m', depTime: '08:00', detail: '早起獨享完全沒有遊客的童話小鎮與河岸晨霧，欣賞白日清晰的小鎮全景，隨後回 Pension MONO 退房並於 08:00 準時從 P1 停車場出發。', tips: '今日已預訂 13:10 德國鹽礦門票（需於 12:55 前抵達），早上 08:00 出發能為跨國山路預留最充裕的緩衝時間！', gmap: createGMapUrl('Český Krumlov Parking P1') },
@@ -838,7 +851,7 @@
                 ]
             },
             {
-                day: 8, date: '12/31', weekday: '週四', title: '德國國王湖遊船 ➜ 藍紹 & 辛特湖賞景 ➜ 海爾布倫宮 ➜ 薩爾斯堡跨年煙火', weather: { emoji: '☀️', temp: '-2°C' },
+                day: 8, date: '12/31', weekday: '週四', title: '德國國王湖遊船 ➜ 藍紹 & 辛特湖賞景 ➜ 海爾布倫宮 ➜ 薩爾斯堡跨年煙火', weather: { emoji: '🌨️', temp: '1°~3°C', city: '薩爾斯堡', desc: '雨夾雪 62%' },
                 drive: 1.8, play: 7.5, coords: [47.5878, 12.9867], stay: 'Sheraton Grand Salzburg',
                 events: [
                     { time: '08:45', title: '享用喜來登早餐後驅車前往德國國王湖', icon: '🚗', tag: '車程 40m', stayTime: '45m', depTime: '09:30', detail: '在 Sheraton 享用豐盛早餐後，開車 40 分鐘 (30km) 前往德國巴伐利亞阿爾卑斯山區的國王湖。', tips: '昨日已順利完成鹽礦探險，今日跨年夜可悠閒暢遊國王湖與阿爾卑斯山谷！', gmap: createGMapUrl('Königssee Parkplatz') },
@@ -856,7 +869,7 @@
                 ]
             },
             {
-                day: 9, date: '01/01', weekday: '週五', title: '薩爾斯堡 ➜ 富施爾湖 ➜ 沃夫岡湖 ➜ 巴德伊舍 ➜ 高薩湖 ➜ 哈修塔特 (元旦)', weather: { emoji: '🌨️', temp: '-4°C' },
+                day: 9, date: '01/01', weekday: '週五', title: '薩爾斯堡 ➜ 富施爾湖 ➜ 沃夫岡湖 ➜ 巴德伊舍 ➜ 高薩湖 ➜ 哈修塔特 (元旦)', weather: { emoji: '☀️', temp: '-2°~4°C', city: '哈修塔特', desc: '元旦晴朗 ☀️' },
                 drive: 2.0, play: 5.5, coords: [47.5625, 13.6491], stay: 'Polreich Bed&Breakfast',
                 events: [
                     { time: '09:45', title: '新年啟程：158 號景觀公路入湖區', icon: '🚗', tag: '車程 25m', stayTime: '25m', depTime: '10:10', detail: '2027 元旦早晨，睡飽並享用喜來登早餐後退房，沿著風景絕美的 158 號公路進入阿爾卑斯高山湖區 (25km)。', tips: '' },
@@ -873,7 +886,7 @@
                 ]
             },
             {
-                day: 10, date: '01/02', weekday: '週六', title: '哈修塔特 ➜ 特勞恩基興 ➜ 梅爾克修道院 ➜ 維也納還車 & 20:00 音樂協會新年音樂會', weather: { emoji: '⛅', temp: '1°C' },
+                day: 10, date: '01/02', weekday: '週六', title: '哈修塔特 ➜ 特勞恩基興 ➜ 梅爾克修道院 ➜ 維也納還車 & 20:00 音樂協會新年音樂會', weather: { emoji: '🌦️', temp: '4°~8°C', city: '維也納', desc: '陰晚陣雨 59%' },
                 drive: 4.0, play: 6.0, coords: [48.2046, 16.3709], stay: 'Hotel Astoria Vienna',
                 events: [
                     { time: '07:45', title: '哈修塔特無人晨霧漫步 & 民宿早餐', icon: '🚶', tag: '仙境晨霧', stayTime: '1h15m', depTime: '09:00', detail: '早起走出 Polreich 民宿獨享完全沒有觀光客的清晨湖岸與空靈晨霧！散步後回民宿享用免費早餐與咖啡，於 09:00 退房出發。', tips: '', gmap: createGMapUrl('Hallstatt Viewpoint') },
@@ -889,7 +902,7 @@
                 ]
             },
             {
-                day: 11, date: '01/03', weekday: '週日', title: '維也納 (09:30 美泉宮已購票 ➜ 卡爾教堂 ➜ 霍夫堡 ➜ 19:00 國家歌劇院《蝙蝠》)', weather: { emoji: '☀️', temp: '3°C' },
+                day: 11, date: '01/03', weekday: '週日', title: '維也納 (09:30 美泉宮已購票 ➜ 卡爾教堂 ➜ 霍夫堡 ➜ 19:00 國家歌劇院《蝙蝠》)', weather: { emoji: '⛅', temp: '5°~8°C', city: '維也納', desc: '陣雨轉晴 52%' },
                 drive: 0, play: 9.0, coords: [48.2032, 16.3691], stay: 'Hotel Astoria Vienna',
                 events: [
                     { time: '08:35', title: '享用飯店早餐 & 搭地鐵 U4 前往美泉宮', icon: '🚇', tag: '09:20前抵達', stayTime: '45m', depTime: '09:20', detail: '在 Hotel Astoria 享用豐盛早餐後，從旁邊 Karlsplatz 站搭乘地鐵 U4 綠線直達 Schönbrunn 站（車程約 12 分鐘）。', tips: '可購買維也納 24 小時交通卡，單日搭超過 3 次即回本。' },
@@ -904,7 +917,7 @@
                 ]
             },
             {
-                day: 12, date: '01/04', weekday: '週一', title: '維也納賦歸 (機場退稅與搭機返台)', weather: { emoji: '✈️', temp: '2°C' },
+                day: 12, date: '01/04', weekday: '週一', title: '維也納賦歸 (機場退稅與搭機返台)', weather: { emoji: '🌥️', temp: '1°~5°C', city: '維也納', desc: '多雲微涼 ✈️' },
                 drive: 0, play: 2.0, coords: [48.1103, 16.5697], stay: '溫暖的家',
                 events: [
                     { time: '07:30', title: '享用 Hotel Astoria 早餐與退房', icon: '🥐', tag: '飯店退房', stayTime: '45m', depTime: '08:15', detail: '享用最後一頓維也納豐盛早餐，辦理退房手續。', tips: '檢查護照、退稅單與隨身貴重物品。', gmap: createGMapUrl('Hotel Astoria Vienna') },
@@ -1219,11 +1232,12 @@
             let html = '';
             itineraryData.forEach(day => {
                 html += `
-                    <div class="flex-shrink-0 bg-white border border-slate-200/80 rounded-xl p-2.5 text-center min-w-[74px] shadow-sm hover:border-blue-400 transition-colors cursor-pointer" onclick="scrollToDay(${day.day})">
-                        <div class="text-[11px] font-bold text-blue-600 whitespace-nowrap">Day ${day.day}</div>
-                        <div class="text-[10px] text-slate-400 whitespace-nowrap">${day.date}</div>
+                    <div class="flex-shrink-0 bg-white border border-slate-200/80 rounded-xl p-2.5 text-center min-w-[96px] shadow-sm hover:border-blue-400 transition-colors cursor-pointer" onclick="scrollToDay(${day.day})">
+                        <div class="text-[11px] font-bold text-blue-600 whitespace-nowrap">D${day.day} · ${day.date}</div>
+                        <div class="text-[10px] font-medium text-slate-500 whitespace-nowrap mt-0.5">${day.weather.city || ''}</div>
                         <div class="text-xl my-1">${day.weather.emoji}</div>
-                        <div class="text-xs font-bold text-slate-700 whitespace-nowrap">${day.weather.temp}</div>
+                        <div class="text-xs font-bold text-slate-800 whitespace-nowrap">${day.weather.temp}</div>
+                        <div class="text-[10px] text-slate-500 whitespace-nowrap mt-0.5">${day.weather.desc || ''}</div>
                     </div>
                 `;
             });
@@ -1609,7 +1623,7 @@
                             </div>
 
                             <!-- Event Card (Full-width Title on Mobile to prevent awkward line wrapping) -->
-                            <div class="flex-1 bg-white border border-slate-200/80 rounded-xl p-3.5 sm:p-4 shadow-sm group-hover:shadow-md transition-shadow w-full md:w-auto z-10 md:ml-2">
+                            <div class="flex-1 min-w-0 max-w-full overflow-hidden bg-white border border-slate-200/80 rounded-xl p-3.5 sm:p-4 shadow-sm group-hover:shadow-md transition-shadow w-full md:w-auto z-10 md:ml-2">
                                 
                                 <!-- Mobile Top Meta Bar (Icon + Time + Stay Info + Tag + Parking + Map Link) -->
                                 <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 md:mb-1.5">
@@ -1641,27 +1655,18 @@
                                 </div>
 
                                 <!-- Mobile Full-Width Title (Never squished by buttons!) -->
-                                <h3 class="md:hidden text-[15px] font-bold text-slate-800 leading-snug mb-2">${event.title}</h3>
+                                <h3 class="md:hidden text-[15px] font-bold text-slate-800 leading-snug mb-2 break-words">${event.title}</h3>
                                 
                                 <!-- Detail Block -->
-                                <div class="detail-block space-y-2 mt-2">
-                                    ${event.detail ? `<div class="bg-slate-50 border-l-2 border-blue-400 rounded-r-lg p-2.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed">${event.detail}</div>` : ''}
+                                <div class="detail-block space-y-2 mt-2 min-w-0 w-full">
+                                    ${event.detail ? `<div class="bg-slate-50 border-l-2 border-blue-400 rounded-r-lg p-2.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed min-w-0 max-w-full break-words">${event.detail}</div>` : ''}
                                     ${event.parking ? `
-                                        <div class="bg-indigo-50/75 border border-indigo-200/80 rounded-lg p-2.5 text-xs sm:text-[13px] text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 leading-relaxed">
-                                            <div class="flex items-start gap-1.5 min-w-0">
-                                                <span class="flex-shrink-0">🅿️</span>
-                                                <div class="min-w-0">
-                                                    <div class="text-[11px] font-bold text-indigo-500">建議自駕停車點</div>
-                                                    <a href="${event.parking.gmap}" target="_blank" class="font-bold text-indigo-700 hover:text-indigo-900 underline decoration-indigo-300 underline-offset-2">${event.parking.name} ↗</a>
-                                                    <p class="text-slate-600 text-xs mt-0.5">${event.parking.note}</p>
-                                                </div>
-                                            </div>
-                                            <a href="${event.parking.gmap}" target="_blank" class="w-full sm:w-auto text-center bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap flex-shrink-0">
-                                                🅿️ 導航至停車場
-                                            </a>
+                                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-lg px-2.5 py-1.5 text-xs text-indigo-700 flex items-start gap-1.5 min-w-0 max-w-full">
+                                            <span class="flex-shrink-0">🅿️</span>
+                                            <a href="${event.parking.gmap}" target="_blank" class="flex-1 min-w-0 font-bold hover:text-indigo-900 underline decoration-indigo-300 underline-offset-2 break-words">${event.parking.name} ↗</a>
                                         </div>
                                     ` : ''}
-                                    ${event.tips ? `<div class="bg-amber-50/70 border border-amber-100 rounded-lg p-2.5 text-xs sm:text-[13px] text-slate-700 flex items-start gap-1.5 leading-relaxed"><span class="flex-shrink-0">💡</span> <span>${event.tips}</span></div>` : ''}
+                                    ${event.tips ? `<div class="bg-amber-50/70 border border-amber-100 rounded-lg p-2.5 text-xs sm:text-[13px] text-slate-700 flex items-start gap-1.5 leading-relaxed min-w-0 max-w-full"><span class="flex-shrink-0">💡</span><span class="flex-1 min-w-0 break-words">${event.tips}</span></div>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -1839,7 +1844,7 @@
             });
             accomList.innerHTML = accomHtml;
 
-            // 1.5 Render Self-Drive Recommended Parking Lots Guide
+            // 1.5 Render Self-Drive Recommended Parking Lots Guide (Simplified Hyperlink-Only)
             const parkingGuideList = document.getElementById('parking-guide-list');
             if (parkingGuideList) {
                 let parkingHtml = '';
@@ -1847,21 +1852,19 @@
                     day.events.forEach(ev => {
                         if (ev.parking) {
                             parkingHtml += `
-                                <div class="flex flex-col justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors gap-2.5">
-                                    <div class="space-y-1">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2 py-0.5 rounded whitespace-nowrap">Day ${day.day} ‧ ${day.date} ${ev.time}</span>
-                                            <button onclick="scrollToDay(${day.day})" class="text-[11px] text-slate-500 hover:text-blue-600 font-medium whitespace-nowrap">看當日行程 ❯</button>
+                                <div class="flex items-center justify-between gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors min-w-0">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                                            <span class="bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.5 rounded whitespace-nowrap">D${day.day} ${day.date}</span>
+                                            <span class="truncate">${ev.title}</span>
                                         </div>
-                                        <div class="text-xs font-bold text-slate-600 pt-0.5">${ev.icon} ${ev.title}</div>
-                                        <a href="${ev.parking.gmap}" target="_blank" class="block text-sm font-bold text-indigo-700 hover:text-indigo-900 underline decoration-indigo-300 underline-offset-2">
+                                        <a href="${ev.parking.gmap}" target="_blank" class="inline-block text-xs sm:text-sm font-bold text-indigo-700 hover:text-indigo-900 underline decoration-indigo-300 underline-offset-2 mt-1 break-words">
                                             🅿️ ${ev.parking.name} ↗
                                         </a>
-                                        <p class="text-xs text-slate-600 leading-relaxed">${ev.parking.note}</p>
                                     </div>
-                                    <a href="${ev.parking.gmap}" target="_blank" class="w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 rounded-lg transition-colors whitespace-nowrap">
-                                        📍 Google Maps 導航至停車場
-                                    </a>
+                                    <button onclick="scrollToDay(${day.day})" class="text-[11px] text-slate-500 hover:text-blue-600 font-medium whitespace-nowrap flex-shrink-0 px-2 py-1 rounded-lg bg-white border border-slate-200">
+                                        行程 ❯
+                                    </button>
                                 </div>
                             `;
                         }
@@ -1882,9 +1885,9 @@
                         </div>
                         <div class="grid grid-cols-1 gap-2">
                             ${group.items.map(item => `
-                                <label class="flex items-start space-x-2.5 cursor-pointer p-3 ${item.checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/70'} hover:bg-blue-50/40 rounded-xl border transition-colors">
+                                <label class="flex items-start space-x-2.5 cursor-pointer p-3 ${item.checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/70'} hover:bg-blue-50/40 rounded-xl border transition-colors min-w-0">
                                     <input type="checkbox" ${item.checked ? 'checked' : ''} class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 mt-0.5 flex-shrink-0">
-                                    <div class="text-xs leading-relaxed">
+                                    <div class="text-xs leading-relaxed min-w-0 flex-1 break-words">
                                         <p class="font-bold text-slate-800 text-xs sm:text-sm">${item.title}</p>
                                         <p class="text-slate-600 mt-0.5">${item.desc}</p>
                                     </div>
